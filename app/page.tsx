@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
 
 type Listing = {
   id: number;
@@ -71,6 +72,26 @@ export default function Home() {
   const [category, setCategory] = useState("Todos");
   const [kind, setKind] = useState("Todos");
   const [saved, setSaved] = useState<number[]>([]);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authName, setAuthName] = useState("");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authRole, setAuthRole] = useState("worker");
+  const [authMessage, setAuthMessage] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      setUserEmail(data.session?.user.email ?? null);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user.email ?? null);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   const visibleListings = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("es-AR");
@@ -97,7 +118,7 @@ export default function Home() {
           <a href="#oportunidades">Oportunidades</a>
           <a href="#como-funciona">Cómo funciona</a>
         </nav>
-        <button className="login-button" type="button" onClick={() => alert("El acceso con cuenta se habilitará al conectar la autenticación.")}>Ingresar</button>
+        <button className="login-button" type="button" onClick={() => { setAuthMode(userEmail ? "login" : "login"); setAuthMessage(""); setAuthOpen(true); }}>{userEmail ? "Mi cuenta" : "Ingresar"}</button>
       </header>
 
       <section className="hero">
@@ -159,6 +180,83 @@ export default function Home() {
         <div><span className="section-kicker">SIMPLE Y DIRECTO</span><h2>El trabajo conecta personas.</h2><p>LABURO reúne oportunidades, perfiles y conversaciones en un mismo lugar.</p></div>
         <div className="how-steps"><div><b>01</b><strong>Encontrá</strong><span>Buscá por oficio, rubro o localidad.</span></div><div><b>02</b><strong>Conectá</strong><span>Conocé perfiles y conversá en privado.</span></div><div><b>03</b><strong>Avanzá</strong><span>Postulate o publicá lo que necesitás.</span></div></div>
       </section>
+
+      {authOpen && (
+        <div className="auth-overlay" role="presentation" onClick={() => setAuthOpen(false)}>
+          <section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={(event) => event.stopPropagation()}>
+            <button className="auth-close" type="button" onClick={() => setAuthOpen(false)} aria-label="Cerrar">×</button>
+            {userEmail ? (
+              <>
+                <span className="section-kicker">TU ESPACIO EN LABURO</span>
+                <h2 id="auth-title">Cuenta activa</h2>
+                <p className="auth-intro">Ingresaste con {userEmail}.</p>
+                <button className="auth-submit" type="button" onClick={async () => {
+                  if (!supabase) return;
+                  await supabase.auth.signOut();
+                  setAuthOpen(false);
+                }}>Cerrar sesión</button>
+              </>
+            ) : (
+              <>
+                <span className="section-kicker">BIENVENIDO A LABURO</span>
+                <h2 id="auth-title">{authMode === "login" ? "Ingresá a tu cuenta" : "Creá tu cuenta"}</h2>
+                <p className="auth-intro">{authMode === "login" ? "Volvé a conectar con nuevas oportunidades." : "Empezá a construir nuevas oportunidades."}</p>
+                {authMode === "register" && (
+                  <>
+                    <label className="auth-label">Nombre o nombre del negocio</label>
+                    <input className="auth-input" value={authName} onChange={(event) => setAuthName(event.target.value)} placeholder="Cómo querés aparecer en LABURO" autoComplete="name" />
+                    <label className="auth-label">Tipo de cuenta</label>
+                    <select className="auth-input" value={authRole} onChange={(event) => setAuthRole(event.target.value)}>
+                      <option value="worker">Trabajador independiente</option>
+                      <option value="professional">Profesional</option>
+                      <option value="company">Empresa</option>
+                      <option value="contractor">Contratista</option>
+                    </select>
+                  </>
+                )}
+                <label className="auth-label">Correo electrónico</label>
+                <input className="auth-input" type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="tu correo electrónico" autoComplete="email" />
+                <label className="auth-label">Contraseña</label>
+                <input className="auth-input" type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="Mínimo 8 caracteres" autoComplete={authMode === "login" ? "current-password" : "new-password"} />
+                {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
+                <button className="auth-submit" type="button" disabled={authBusy || !supabase} onClick={async () => {
+                  if (!supabase) {
+                    setAuthMessage("La conexión todavía no está disponible. Revisá las variables de Supabase en Vercel.");
+                    return;
+                  }
+                  if (!authEmail.trim() || authPassword.length < 8 || (authMode === "register" && !authName.trim())) {
+                    setAuthMessage("Completá los datos. La contraseña debe tener al menos 8 caracteres.");
+                    return;
+                  }
+                  setAuthBusy(true);
+                  setAuthMessage("");
+                  try {
+                    if (authMode === "register") {
+                      const { data, error } = await supabase.auth.signUp({
+                        email: authEmail.trim(),
+                        password: authPassword,
+                        options: { data: { display_name: authName.trim(), account_type: authRole } }
+                      });
+                      if (error) throw error;
+                      setAuthMessage(data.session ? "¡Tu cuenta fue creada y ya ingresaste!" : "¡Registro iniciado! Revisá tu correo para confirmar la cuenta y después ingresá.");
+                    } else {
+                      const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
+                      if (error) throw error;
+                      setAuthOpen(false);
+                    }
+                  } catch (error) {
+                    setAuthMessage(error instanceof Error ? error.message : "No pudimos completar la operación. Intentá nuevamente.");
+                  } finally {
+                    setAuthBusy(false);
+                  }
+                }}>{authBusy ? "Procesando..." : authMode === "login" ? "Ingresar" : "Crear cuenta"}</button>
+                <p className="auth-switch">{authMode === "login" ? "¿Todavía no tenés cuenta?" : "¿Ya tenés cuenta?"} <button type="button" onClick={() => { setAuthMode(authMode === "login" ? "register" : "login"); setAuthMessage(""); }}>{authMode === "login" ? "Registrate" : "Ingresá"}</button></p>
+              </>
+            )}
+            {!supabase && <p className="auth-message">La conexión con Supabase aún no está configurada en este despliegue.</p>}
+          </section>
+        </div>
+      )}
 
       <footer className="footer"><a className="brand" href="#"><span className="brand-mark">L</span><span>LABURO<span className="brand-dot">.</span></span></a><span>Donde el trabajo encuentra oportunidades.</span><span>© 2026 LABURO · Proyecto en desarrollo</span></footer>
       <div className="prototype-banner">VERSIÓN DE DESARROLLO · Las publicaciones son ficticias y todavía no hay cuentas ni postulaciones reales.</div>
