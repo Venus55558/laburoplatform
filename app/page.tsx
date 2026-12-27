@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 
-type Profile = { id: string; display_name: string; account_type: "worker" | "professional" | "company" | "contractor"; bio: string; province: string; locality: string; avatar_url: string | null; };\n\ntype Listing = {
+type Profile = { id: string; display_name: string; account_type: "worker" | "professional" | "company" | "contractor"; bio: string; province: string; locality: string; avatar_url: string | null; };
+
+type Listing = {
   id: number; title: string; company: string; location: string;
   category: string; kind: "Empleo" | "Servicio" | "Contrato";
   detail: string; initials: string; color: string; time: string;
@@ -37,12 +39,17 @@ export default function Home() {
   const [authRole, setAuthRole] = useState("worker");
   const [authMessage, setAuthMessage] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
-  const [userEmail, setUserEmail] = useState<string | null>(null);\n  const [userId, setUserId] = useState<string | null>(null);\n  const [profile, setProfile] = useState<Profile | null>(null);\n  const [profileLoading, setProfileLoading] = useState(false);\n  const [profileSaving, setProfileSaving] = useState(false);\n  const [profileMessage, setProfileMessage] = useState("");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState("");
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setUserEmail(data.session?.user.email ?? null));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUserEmail(session?.user.email ?? null));
+    supabase.auth.getSession().then(({ data }) => { setUserEmail(data.session?.user.email ?? null); setUserId(data.session?.user.id ?? null); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { setUserEmail(session?.user.email ?? null); setUserId(session?.user.id ?? null); });
     return () => listener.subscription.unsubscribe();
   }, []);
 
