@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 
-type Listing = {
+type Profile = { id: string; display_name: string; account_type: "worker" | "professional" | "company" | "contractor"; bio: string; province: string; locality: string; avatar_url: string | null; };\n\ntype Listing = {
   id: number; title: string; company: string; location: string;
   category: string; kind: "Empleo" | "Servicio" | "Contrato";
   detail: string; initials: string; color: string; time: string;
@@ -37,7 +37,7 @@ export default function Home() {
   const [authRole, setAuthRole] = useState("worker");
   const [authMessage, setAuthMessage] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
-  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);\n  const [userId, setUserId] = useState<string | null>(null);\n  const [profile, setProfile] = useState<Profile | null>(null);\n  const [profileLoading, setProfileLoading] = useState(false);\n  const [profileSaving, setProfileSaving] = useState(false);\n  const [profileMessage, setProfileMessage] = useState("");
 
   useEffect(() => {
     if (!supabase) return;
@@ -45,6 +45,63 @@ export default function Home() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUserEmail(session?.user.email ?? null));
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function loadProfile() {
+      if (!supabase || !userId) { setProfile(null); return; }
+      setProfileLoading(true);
+      setProfileMessage("");
+      try {
+        const { data: authData } = await supabase.auth.getUser();
+        const authUser = authData.user;
+        const { data, error } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+        if (error) throw error;
+        if (data) {
+          if (active) setProfile(data as Profile);
+        } else {
+          const fallbackName = String(authUser?.user_metadata?.display_name || authUser?.email?.split("@")[0] || "Usuario LABURO");
+          const fallbackRole = ["worker", "professional", "company", "contractor"].includes(String(authUser?.user_metadata?.account_type))
+            ? authUser?.user_metadata?.account_type : "worker";
+          const { data: created, error: createError } = await supabase.from("profiles")
+            .upsert({ id: userId, display_name: fallbackName, account_type: fallbackRole }, { onConflict: "id" })
+            .select("*").single();
+          if (createError) throw createError;
+          if (active) setProfile(created as Profile);
+        }
+      } catch (error) {
+        if (active) setProfileMessage(error instanceof Error ? error.message : "No pudimos cargar tu perfil.");
+      } finally {
+        if (active) setProfileLoading(false);
+      }
+    }
+    loadProfile();
+    return () => { active = false; };
+  }, [userId]);
+
+  async function saveProfile() {
+    if (!supabase || !userId || !profile) return;
+    if (!profile.display_name.trim()) { setProfileMessage("El nombre no puede quedar vacío."); return; }
+    setProfileSaving(true);
+    setProfileMessage("");
+    try {
+      const { data, error } = await supabase.from("profiles").update({
+        display_name: profile.display_name.trim(),
+        account_type: profile.account_type,
+        bio: profile.bio.trim(),
+        province: profile.province.trim() || "Buenos Aires",
+        locality: profile.locality.trim(),
+        avatar_url: profile.avatar_url,
+      }).eq("id", userId).select("*").single();
+      if (error) throw error;
+      setProfile(data as Profile);
+      setProfileMessage("¡Perfil actualizado correctamente!");
+    } catch (error) {
+      setProfileMessage(error instanceof Error ? error.message : "No pudimos guardar los cambios.");
+    } finally {
+      setProfileSaving(false);
+    }
+  }
 
   const visibleListings = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("es-AR");
@@ -114,7 +171,7 @@ export default function Home() {
       </div>
 
       {authOpen && <div className="auth-overlay" onClick={() => setAuthOpen(false)}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={(e) => e.stopPropagation()}><button className="auth-close" onClick={() => setAuthOpen(false)} aria-label="Cerrar">×</button>
-        {userEmail ? <><span className="section-kicker">TU ESPACIO EN LABURO</span><h2 id="auth-title">Cuenta activa</h2><p className="auth-intro">Ingresaste con {userEmail}.</p><button className="auth-submit" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAuthOpen(false); }}>Cerrar sesión</button></> : <>
+        {userEmail ? <><span className="section-kicker">TU ESPACIO EN LABURO</span><h2 id="auth-title">Mi perfil</h2><p className="auth-intro">Cuenta: {userEmail}</p>{profileLoading && <p className="auth-message">Cargando tu perfil...</p>}{profile && <div className="profile-form"><label className="auth-label">Nombre o nombre del negocio</label><input className="auth-input" value={profile.display_name} onChange={(e) => setProfile({ ...profile, display_name: e.target.value })} /><label className="auth-label">Tipo de cuenta</label><select className="auth-input" value={profile.account_type} onChange={(e) => setProfile({ ...profile, account_type: e.target.value as Profile["account_type"] })}><option value="worker">Trabajador independiente</option><option value="professional">Profesional</option><option value="company">Empresa</option><option value="contractor">Contratista</option></select><label className="auth-label">Presentación</label><textarea className="auth-input profile-textarea" value={profile.bio || ""} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} placeholder="Contá qué hacés, qué experiencia tenés y qué oportunidades buscás." rows={4} /><label className="auth-label">Provincia</label><input className="auth-input" value={profile.province || ""} onChange={(e) => setProfile({ ...profile, province: e.target.value })} /><label className="auth-label">Localidad</label><input className="auth-input" value={profile.locality || ""} onChange={(e) => setProfile({ ...profile, locality: e.target.value })} placeholder="Ej.: Morón, Merlo, Ituzaingó..." /><button className="auth-submit" disabled={profileSaving} onClick={saveProfile}>{profileSaving ? "Guardando..." : "Guardar mi perfil"}</button></div>}{profileMessage && <p className="auth-message">{profileMessage}</p>}<button className="profile-logout" onClick={async () => { if (supabase) await supabase.auth.signOut(); setProfile(null); setAuthOpen(false); }}>Cerrar sesión</button></> : <>
           <span className="section-kicker">BIENVENIDO A LABURO</span><h2 id="auth-title">{authMode === "login" ? "Ingresá a tu cuenta" : "Creá tu cuenta"}</h2><p className="auth-intro">{authMode === "login" ? "Volvé a conectar con nuevas oportunidades." : "Empezá a construir nuevas oportunidades."}</p>
           {authMode === "register" && <><label className="auth-label">Nombre o nombre del negocio</label><input className="auth-input" value={authName} onChange={(e) => setAuthName(e.target.value)} placeholder="Cómo querés aparecer en LABURO" /><label className="auth-label">Tipo de cuenta</label><select className="auth-input" value={authRole} onChange={(e) => setAuthRole(e.target.value)}><option value="worker">Trabajador independiente</option><option value="professional">Profesional</option><option value="company">Empresa</option><option value="contractor">Contratista</option></select></>}
           <label className="auth-label">Correo electrónico</label><input className="auth-input" type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="tu correo electrónico" /><label className="auth-label">Contraseña</label><input className="auth-input" type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="Mínimo 8 caracteres" />
