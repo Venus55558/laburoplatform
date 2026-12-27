@@ -78,7 +78,13 @@ create policy "Public profiles are viewable"
   on public.profiles for select
   using (true);
 
-drop policy if exists "Users can insert their own profile" on public.profiles;\ncreate policy "Users can insert their own profile"\n  on public.profiles for insert\n  to authenticated\n  with check ((select auth.uid()) = id);\n\ndrop policy if exists "Users can update their own profile" on public.profiles;
+drop policy if exists "Users can insert their own profile" on public.profiles;
+create policy "Users can insert their own profile"
+  on public.profiles for insert
+  to authenticated
+  with check ((select auth.uid()) = id);
+
+drop policy if exists "Users can update their own profile" on public.profiles;
 create policy "Users can update their own profile"
   on public.profiles for update
   to authenticated
@@ -86,5 +92,6 @@ create policy "Users can update their own profile"
   with check ((select auth.uid()) = id);
 
 grant select on public.profiles to anon, authenticated;
-grant insert on public.profiles to authenticated;\ngrant update (display_name, account_type, bio, avatar_url, province, locality)
+grant insert on public.profiles to authenticated;
+grant update (display_name, account_type, bio, avatar_url, province, locality)
   on public.profiles to authenticated;
