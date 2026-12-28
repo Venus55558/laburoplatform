@@ -126,7 +126,7 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark">L</span><span>LABURO<span className="brand-dot">.</span></span></a>
-        <nav className="top-links"><a className="active" href="#feed">Explorar</a><a href="#rubros">Rubros</a><a href="#feed">Oportunidades</a></nav>
+        <nav className="top-links"><a className="active" href="#feed">Explorar</a><a href="#rubros">Rubros</a><a href="#feed">Oportunidades</a><a href="#conoce-laburo">Conocé LABURO</a></nav>
         <div className="top-actions"><button className="publish-top" onClick={() => openAuth("register")}>＋ Publicar</button><button className="login-button" onClick={() => openAuth("login")}>{userEmail ? "Mi cuenta" : "Ingresar"}</button></div>
       </header>
 
@@ -149,6 +149,25 @@ export default function Home() {
       <section className="market-search">
         <span className="search-symbol">⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscá un oficio, trabajo, servicio o localidad..." aria-label="Buscar oportunidades" />
         <button onClick={() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" })}>Buscar <b>→</b></button>
+      </section>
+
+      <section className="learn-section" id="conoce-laburo">
+        <div className="learn-heading">
+          <div><span className="section-kicker">UNA NUEVA FORMA DE CONECTAR</span><h2>Conocé LABURO</h2><p>Descubrí cómo funciona y cómo puede acercarte a nuevas oportunidades.</p></div>
+          <span className="learn-heading-note">MIRÁ · CONOCÉ · CONECTÁ</span>
+        </div>
+        <div className="learn-feature">
+          <div className="learn-player">
+            <div className="learn-player-art"><span className="learn-play">▶</span><span className="learn-art-label">LABURO · PRESENTACIÓN</span><strong>Donde el trabajo<br /><em>encuentra oportunidades.</em></strong><small>VIDEO DE PRESENTACIÓN</small></div>
+            <div className="learn-player-caption"><span><b>01</b> · Conocé el proyecto</span><span className="learn-coming">Video próximamente</span></div>
+          </div>
+          <div className="learn-feature-copy"><span className="learn-pill">EMPEZÁ POR ACÁ</span><h3>El trabajo conecta personas. LABURO conecta oportunidades.</h3><p>Un espacio para que trabajadores, profesionales, empresas y contratistas puedan mostrar lo que hacen, encontrar proyectos y generar nuevos contactos.</p><a href="#rubros">Explorar la plataforma <b>↗</b></a></div>
+        </div>
+        <div className="learn-guides">
+          <article className="learn-guide"><span className="learn-guide-number">02</span><div className="learn-guide-icon">✦</div><div><h3>Para trabajadores y profesionales</h3><p>Cómo crear tu perfil, mostrar tu experiencia y encontrar oportunidades.</p><small>GUÍA EN VIDEO · PRÓXIMAMENTE</small></div></article>
+          <article className="learn-guide"><span className="learn-guide-number">03</span><div className="learn-guide-icon">▣</div><div><h3>Para empresas y contratistas</h3><p>Cómo publicar búsquedas y conectar con personas para tus proyectos.</p><small>GUÍA EN VIDEO · PRÓXIMAMENTE</small></div></article>
+          <article className="learn-guide"><span className="learn-guide-number">04</span><div className="learn-guide-icon">▶</div><div><h3>Aprendé a usar LABURO</h3><p>Tutoriales simples para registrarte, publicar y aprovechar la plataforma.</p><small>TUTORIALES · PRÓXIMAMENTE</small></div></article>
+        </div>
       </section>
 
       <div className="market-layout">
