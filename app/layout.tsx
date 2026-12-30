@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import type { Viewport } from "next";
 import PWARegister from "@/components/PWARegister";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 const siteUrl = "https://laburoplatform.vercel.app";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   description:
     "Conectá con trabajadores, profesionales, empresas y clientes en Argentina. Encontrá albañiles, electricistas, plomeros, pintores, servicios y nuevas oportunidades laborales.",
   applicationName: "LABURO",
+  appleWebApp: { capable: true, title: "LABURO", statusBarStyle: "black-translucent" },
   manifest: "/manifest.webmanifest",
   icons: { icon: "/laburo-icon.svg", shortcut: "/laburo-icon.svg" },
   keywords: [
@@ -77,6 +79,8 @@ export default function RootLayout({
   return (
     <html lang="es-AR">
       <body>
+        <PWARegister />
+        <PWAInstallPrompt />
         {children}
         <script
           type="application/ld+json"
