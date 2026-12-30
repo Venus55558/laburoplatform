@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "LABURO EXPRESS | Encontrá electricistas, plomeros y trabajadores cerca",
   description:
-    "Buscá profesionales y oficios en tu zona con LABURO EXPRESS. Encontrá electricistas, plomeros, albañiles, gasistas, pintores y más. Contactá trabajadores disponibles.",
+    "Buscá profesionales y oficios en toda Argentina con LABURO EXPRESS. Encontrá electricistas, plomeros, albañiles, gasistas, pintores y más por localidad y provincia. Contactá trabajadores disponibles.",
   alternates: { canonical: "/express" },
   openGraph: {
     type: "website",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     siteName: "LABURO",
     title: "LABURO EXPRESS | Profesionales y oficios cerca tuyo",
     description:
-      "Encontrá electricistas, plomeros, albañiles y profesionales disponibles en tu zona.",
+      "Encontrá electricistas, plomeros, albañiles y profesionales disponibles en cualquier provincia de Argentina.",
   },
 };
 
