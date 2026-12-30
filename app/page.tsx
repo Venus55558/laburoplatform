@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
+import BrandMark from "@/components/BrandMark";
 
 type Profile = { id: string; display_name: string; account_type: "worker" | "professional" | "company" | "contractor"; bio: string; province: string; locality: string; avatar_url: string | null; };
 
@@ -125,7 +126,7 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#"><span className="brand-mark">L</span><span>LABURO<span className="brand-dot">.</span></span></a>
+        <a className="brand" href="#"><BrandMark className="brand-mark" /><span>LABURO<span className="brand-dot">.</span></span></a>
         <nav className="top-links"><a className="active" href="#feed">Explorar</a><a href="/express">LABURO EXPRESS</a><a href="#rubros">Rubros</a><a href="#feed">Oportunidades</a><a href="#conoce-laburo">Conocé LABURO</a></nav>
         <div className="top-actions"><button className="publish-top" onClick={() => openAuth("register")}>＋ Publicar</button><button className="login-button" onClick={() => openAuth("login")}>{userEmail ? "Mi cuenta" : "Ingresar"}</button></div>
       </header>
@@ -141,7 +142,7 @@ export default function Home() {
         <div className="hero-visual" aria-hidden="true">
           <div className="visual-glow" />
           <div className="floating-note note-one"><b>✦</b><span><strong>Nuevas oportunidades</strong><small>Tu próximo paso empieza acá</small></span></div>
-          <div className="visual-orbit"><div className="visual-core"><span>L</span><small>LABURO</small></div><i className="orbit-dot dot-a">ϟ</i><i className="orbit-dot dot-b">＋</i><i className="orbit-dot dot-c">↗</i></div>
+          <div className="visual-orbit"><div className="visual-core"><BrandMark className="hero-brand-mark" /><small>LABURO</small></div><i className="orbit-dot dot-a">ϟ</i><i className="orbit-dot dot-b">＋</i><i className="orbit-dot dot-c">↗</i></div>
           <div className="floating-note note-two"><b>✓</b><span><strong>Conectá y avanzá</strong><small>Trabajo · Servicios · Proyectos</small></span></div>
         </div>
       </section>
