@@ -64,12 +64,13 @@ export default function LaburoExpress() {
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
-    supabase.auth.getUser().then(({ data }) => { const uid = data.user?.id ?? null; setUserId(uid); if (uid) loadRequests(uid); });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { const uid = session?.user.id ?? null; setUserId(uid); if (uid) loadRequests(uid); else setRequests([]); });
+    const client = supabase;
+    client.auth.getUser().then(({ data }) => { const uid = data.user?.id ?? null; setUserId(uid); if (uid) loadRequests(uid); });
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => { const uid = session?.user.id ?? null; setUserId(uid); if (uid) loadRequests(uid); else setRequests([]); });
     loadProviders();
-    const channel = supabase.channel("laburo-express-live")
+    const channel = client.channel("laburo-express-live")
       .on("postgres_changes", { event: "*", schema: "public", table: "service_requests" }, async (payload) => {
-        const { data } = await supabase.auth.getUser();
+        const { data } = await client.auth.getUser();
         const uid = data.user?.id;
         if (!uid) return;
         if (payload.eventType === "INSERT" && (payload.new as any).customer_id !== uid) setNotice("¡Tenés una nueva solicitud de trabajo!");
@@ -77,10 +78,10 @@ export default function LaburoExpress() {
         await loadRequests(uid);
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "user_notifications" }, async () => {
-        const { data } = await supabase.auth.getUser();
+        const { data } = await client.auth.getUser();
         if (data.user) { setNotice("Tenés una nueva notificación en LABURO."); await loadRequests(data.user.id); }
       }).subscribe();
-    return () => { listener.subscription.unsubscribe(); supabase.removeChannel(channel); };
+    return () => { listener.subscription.unsubscribe(); client.removeChannel(channel); };
   }, []);
 
   const filtered = useMemo(() => providers.filter(p =>
