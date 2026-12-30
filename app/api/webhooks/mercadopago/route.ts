@@ -39,23 +39,25 @@ export async function POST(request: Request) {
     if (!paymentResponse.ok || !subscription.external_reference) return NextResponse.json({ error: "No se pudo verificar la suscripción." }, { status: 400 });
 
     const userId = String(subscription.external_reference);
+    const plan = subscription.metadata?.plan === "pro" || String(subscription.reason || "").toUpperCase().includes("PRO") ? "pro" : "basic";
     const status = String(subscription.status || "pending");
     const dbHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" };
-    await fetch(`${supabaseUrl}/rest/v1/pro_memberships?on_conflict=user_id`, {
+    const membershipResponse = await fetch(`${supabaseUrl}/rest/v1/professional_memberships?on_conflict=user_id`, {
       method: "POST", headers: dbHeaders,
-      body: JSON.stringify({ user_id: userId, mercadopago_preapproval_id: String(subscription.id), status, next_payment_date: subscription.next_payment_date || null, updated_at: new Date().toISOString() }),
+      body: JSON.stringify({ user_id: userId, mercadopago_preapproval_id: String(subscription.id), plan, status, next_payment_date: subscription.next_payment_date || null, updated_at: new Date().toISOString() }),
       cache: "no-store"
     });
+    if (!membershipResponse.ok) return NextResponse.json({ error: "No se pudo guardar el estado de la membresía." }, { status: 502 });
 
     if (status === "authorized") {
       await fetch(`${supabaseUrl}/rest/v1/professional_services?user_id=eq.${encodeURIComponent(userId)}`, {
         method: "PATCH", headers: { ...dbHeaders, Prefer: "return=minimal" },
-        body: JSON.stringify({ plan: "pro", updated_at: new Date().toISOString() }), cache: "no-store"
+        body: JSON.stringify({ plan, active: true, updated_at: new Date().toISOString() }), cache: "no-store"
       });
-    } else if (["cancelled", "paused"].includes(status)) {
+    } else if (["cancelled", "paused", "rejected"].includes(status)) {
       await fetch(`${supabaseUrl}/rest/v1/professional_services?user_id=eq.${encodeURIComponent(userId)}`, {
         method: "PATCH", headers: { ...dbHeaders, Prefer: "return=minimal" },
-        body: JSON.stringify({ plan: "basic", updated_at: new Date().toISOString() }), cache: "no-store"
+        body: JSON.stringify({ active: false, updated_at: new Date().toISOString() }), cache: "no-store"
       });
     }
     return NextResponse.json({ received: true });
