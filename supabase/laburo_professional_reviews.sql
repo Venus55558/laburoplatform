@@ -51,7 +51,11 @@ as $$
 declare
   target_provider uuid;
 begin
-  target_provider := coalesce(new.provider_id, old.provider_id);
+  if tg_op = 'DELETE' then
+    target_provider := old.provider_id;
+  else
+    target_provider := new.provider_id;
+  end if;
   update public.professional_services ps
   set review_count = stats.total_reviews,
       rating_average = coalesce(stats.average_rating, 0)
@@ -61,7 +65,10 @@ begin
     where provider_id = target_provider
   ) stats
   where ps.id = target_provider;
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
 end;
 $$;
 
