@@ -7,9 +7,12 @@ create extension if not exists pgcrypto;
 
 create table if not exists public.conversations (
   id uuid primary key default gen_random_uuid(),
+  service_request_id uuid unique references public.service_requests(id) on delete cascade,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.conversations add column if not exists service_request_id uuid unique references public.service_requests(id) on delete cascade;
 
 create table if not exists public.conversation_participants (
   conversation_id uuid not null references public.conversations(id) on delete cascade,
@@ -134,3 +137,46 @@ comment on table public.chat_message_reports is
   'Denuncias de mensajes. El acceso administrativo al contenido denunciado se realiza por API autorizada y auditada.';
 comment on table public.chat_moderation_audit is
   'Registro interno de accesos administrativos a conversaciones denunciadas.';
+
+
+-- Crea o recupera el chat de una solicitud aceptada. Solo cliente y profesional.
+create or replace function public.get_or_create_service_conversation(p_service_request_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_customer uuid;
+  v_provider_user uuid;
+  v_provider_profile uuid;
+  v_conversation uuid;
+begin
+  if v_uid is null then raise exception 'Debés iniciar sesión.'; end if;
+  select sr.customer_id, ps.user_id, ps.id
+    into v_customer, v_provider_user, v_provider_profile
+  from public.service_requests sr
+  join public.professional_services ps on ps.id = sr.provider_id
+  where sr.id = p_service_request_id and sr.status in ('accepted','in_progress','completed');
+
+  if v_customer is null or (v_uid <> v_customer and v_uid <> v_provider_user) then
+    raise exception 'No tenés permiso para abrir este chat.';
+  end if;
+
+  insert into public.conversations(service_request_id)
+  values (p_service_request_id)
+  on conflict (service_request_id) do update set service_request_id = excluded.service_request_id
+  returning id into v_conversation;
+
+  insert into public.conversation_participants(conversation_id,user_id)
+  values (v_conversation,v_customer),(v_conversation,v_provider_user)
+  on conflict do nothing;
+
+  return v_conversation;
+end;
+$$;
+
+revoke all on function public.get_or_create_service_conversation(uuid) from public;
+grant execute on function public.get_or_create_service_conversation(uuid) to authenticated;
+
