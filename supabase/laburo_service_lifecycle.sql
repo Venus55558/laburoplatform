@@ -19,6 +19,14 @@ alter table public.service_requests
   add constraint service_requests_status_check
   check (status in ('pending','accepted','in_progress','declined','completed','cancelled'));
 
+-- Permite volver a ejecutar la migración sin fallar si una ejecución anterior
+-- alcanzó a crear algunas de estas restricciones.
+alter table public.service_requests
+  drop constraint if exists service_requests_started_latitude_range,
+  drop constraint if exists service_requests_started_longitude_range,
+  drop constraint if exists service_requests_completed_latitude_range,
+  drop constraint if exists service_requests_completed_longitude_range;
+
 alter table public.service_requests
   add constraint service_requests_started_latitude_range
   check (started_latitude is null or started_latitude between -90 and 90),
@@ -64,10 +72,11 @@ begin
 
   if actor = old.customer_id then
     if old.status <> 'completed'
+       or old.customer_confirmed_at is not null
        or new.status <> old.status
        or new.customer_confirmed_at is null
        or (to_jsonb(new) - 'customer_confirmed_at') is distinct from (to_jsonb(old) - 'customer_confirmed_at') then
-      raise exception 'El cliente solo puede confirmar un servicio cerrado, sin modificar su reporte.';
+      raise exception 'El cliente solo puede confirmar una vez un servicio cerrado, sin modificar su reporte.';
     end if;
     return new;
   end if;
@@ -84,12 +93,19 @@ begin
       raise exception 'La aceptación o rechazo no puede alterar los datos del pedido.';
     end if;
   elsif old.status = 'accepted' and new.status = 'in_progress' then
-    if new.started_at is null then
-      raise exception 'Registrá la fecha y hora de inicio.';
+    if old.started_at is not null
+       or new.started_at is null
+       or (to_jsonb(new) - 'status' - 'started_at' - 'started_latitude' - 'started_longitude')
+          is distinct from
+          (to_jsonb(old) - 'status' - 'started_at' - 'started_latitude' - 'started_longitude') then
+      raise exception 'El inicio solo puede registrar fecha, hora y ubicación de llegada.';
     end if;
   elsif old.status = 'in_progress' and new.status = 'completed' then
-    if new.completed_at is null or length(trim(coalesce(new.completion_report,''))) < 8 then
-      raise exception 'Para cerrar el servicio necesitás fecha, hora y un reporte de trabajo.';
+    if new.completed_at is null or length(trim(coalesce(new.completion_report,''))) < 8
+       or (to_jsonb(new) - 'status' - 'completed_at' - 'completion_report' - 'completed_latitude' - 'completed_longitude')
+          is distinct from
+          (to_jsonb(old) - 'status' - 'completed_at' - 'completion_report' - 'completed_latitude' - 'completed_longitude') then
+      raise exception 'El cierre solo puede registrar fecha, hora, ubicación y reporte de trabajo.';
     end if;
   else
     raise exception 'Transición de estado no permitida para este servicio.';
