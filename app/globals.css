@@ -151,3 +151,51 @@ h1,h2,h3,p{margin-top:0}.hero h1{font:800 clamp(38px,5vw,58px)/1.08 Manrope,sans
 .seo-copy a{display:inline-block;margin-top:8px;color:#087de8;font-size:10px;font-weight:800}
 .seo-copy a b{margin-left:6px;font-size:15px}
 @media(max-width:700px){.seo-copy{padding:18px;margin:27px 0}.seo-copy h2{font-size:19px}}
+
+
+
+/* IDENTIDAD OFICIAL LABURO: negro, verde neón y plata */
+:root{--laburo-black:#080b0a;--laburo-black-soft:#111715;--laburo-neon:#b7ff00;--laburo-neon-deep:#8fdb00;--laburo-silver:#c7ced0;--laburo-silver-dark:#899397;--laburo-white:#f4f7f5}
+body{background:#f4f6f4;color:#151b18}
+.brand-mark{background:linear-gradient(145deg,#caff42,#8fdb00)!important;color:#090d08!important;box-shadow:0 0 18px #b7ff0040}
+.brand-dot{color:#a5ed00!important}
+.market-hero{background:radial-gradient(circle at 78% 45%,#b7ff0024 0,transparent 28%),linear-gradient(115deg,#070a09 0%,#111816 64%,#202827 100%)!important;border-bottom:1px solid #b7ff0050}
+.market-hero:before{border-color:#b7ff0020!important}
+.market-hero:after{background:linear-gradient(90deg,#0009,transparent 78%)!important}
+.market-hero h1,.market-hero h2,.market-hero .hero-title{color:#f5f7f5}
+.market-hero em,.market-hero strong,.market-hero .highlight{color:var(--laburo-neon)!important}
+.visual-core{background:linear-gradient(145deg,#d2ff62,#8fdb00)!important;color:#090d08!important}
+.visual-glow{background:#b7ff0038!important}
+.floating-note{background:#171e1b!important;border:1px solid #8e999466!important;color:#f4f7f5!important}
+.floating-note b,.floating-note strong{color:var(--laburo-neon)!important}
+.dot-b{background:var(--laburo-neon)!important;color:#10150a!important}
+.market-search{border:1px solid #c7ced0!important;box-shadow:0 16px 38px #00000012!important}
+.market-search button,.feed-publish,.auth-submit{background:linear-gradient(110deg,#b7ff00,#8fdb00)!important;color:#10150a!important}
+.section-kicker,.learn-heading-note{color:#6eaa00!important}
+.rubro-tile{border:1px solid #d7ddda!important}
+.rubro-tile:hover,.feed-card:hover,.learn-guide:hover{border-color:#9ddd00!important;box-shadow:0 13px 28px #8fdb0020!important}
+.rubro-icon,.learn-guide-icon{background:#eff8d9!important;color:#5f9100!important}
+.feed-card,.side-card,.learn-feature,.learn-guide{border-color:#d5dcda!important}
+.feed-card-foot button,.seo-copy a,.learn-feature-copy a{color:#649900!important}
+.side-join{background:linear-gradient(145deg,#080b0a,#202725)!important;border:1px solid #9eaaa866!important}
+.side-join h3,.side-join p,.side-join small{color:#f4f7f5!important}
+.side-join .section-kicker{color:var(--laburo-neon)!important}
+.side-join button{background:var(--laburo-neon)!important;color:#10150a!important}
+.human-band{background:linear-gradient(125deg,#111715,#202825)!important;border:1px solid #aeb8b544!important;box-shadow:0 14px 34px #00000010}
+.human-band-copy h2{color:#f4f7f5!important}
+.human-band-copy h2 em{color:var(--laburo-neon)!important}
+.human-band-copy p{color:#c2cbc7!important}
+.human-band-copy .section-kicker{color:var(--laburo-neon)!important}
+.human-band-points span{background:#202825!important;border-color:#8d999455!important;color:#e2e8e4!important}
+.human-photo-sticker{background:var(--laburo-neon)!important;color:#10150a!important}
+.human-photo-sticker b{color:#10150a!important}
+.seo-copy{background:linear-gradient(130deg,#111715,#202825)!important;border-color:#9ca8a455!important}
+.seo-copy h2{color:#f4f7f5!important}
+.seo-copy p{color:#c0c9c5!important}
+.seo-copy a{color:var(--laburo-neon)!important}
+.learn-player-art{background-color:#080b0a!important}
+.learn-play{color:#111!important;background:var(--laburo-neon)!important}
+.learn-art-label,.learn-player-caption b,.learn-feature-copy a{color:var(--laburo-neon)!important}
+.footer{background:#080b0a!important;color:#bfc8c4!important;border-top:1px solid #aab4b044}
+.prototype-banner{background:#151b18!important;color:#b7ff00!important;border-top:1px solid #b7ff0055}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a8ed00!important;outline-offset:3px}
