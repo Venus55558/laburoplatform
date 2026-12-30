@@ -17,7 +17,7 @@ async function authorize(request: Request) {
 }
 export async function GET(request: Request) {
   try {
-    const auth = await authorize(request); if (auth.error) return auth.error;
+    const auth = await authorize(request); if ("error" in auth) return auth.error;
     const response = await fetch(auth.url + "/rest/v1/platform_complaints?select=id,user_id,topic,subject,details,contact,status,created_at,updated_at&order=created_at.desc&limit=200", { headers: { apikey: auth.service, Authorization: "Bearer " + auth.service }, cache: "no-store" });
     const data = await response.json();
     if (!response.ok) return NextResponse.json({ error: "No se pudieron cargar los reportes. Verificá la tabla de soporte en Supabase." }, { status: 502 });
