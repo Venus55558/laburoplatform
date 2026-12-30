@@ -4,3 +4,34 @@
 .express-dashboard{max-width:1110px;margin:38px auto 0;padding:26px;background:#fff;border:1px solid #e5edf5;border-radius:16px;box-shadow:0 8px 24px #0c315008}.express-dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:15px}.express-dashboard-head h2{font-size:23px;margin:7px 0;color:#09294d}.express-dashboard-head p{font-size:12px;color:#71849a}.express-dashboard-tabs{display:flex;gap:8px;border-bottom:1px solid #e8eef5;margin-top:18px}.express-dashboard-tabs button{border:0;background:none;padding:12px 14px;color:#71849a;font-size:11px;font-weight:800;border-bottom:2px solid transparent}.express-dashboard-tabs button.active{color:#0874d4;border-color:#087de8}.express-dashboard-empty{font-size:12px;color:#8495a5;padding:18px 0}.express-request-list{display:grid;gap:10px;padding-top:14px}.express-request-card{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px;border:1px solid #e7edf3;border-radius:11px}.express-request-card strong,.express-request-card span{display:block}.express-request-card strong{font-size:12px;color:#1c3c58}.express-request-card span,.express-request-card p,.express-request-card small{font-size:10px;color:#74879a}.express-request-card span{margin-top:5px}.express-request-card p{font-size:11px;color:#435c73;margin:9px 0}.express-request-actions{display:flex;gap:7px;flex-shrink:0}.express-request-actions button{border:0;border-radius:7px;padding:9px 12px;background:#087de8;color:#fff;font-size:10px;font-weight:800}.express-request-actions button+button{background:#f1f4f7;color:#63778b}.express-request-actions button:disabled{opacity:.5}.status-pending{color:#a87912}.status-accepted{color:#16865f}.status-declined,.status-cancelled{color:#c05a5a}.status-completed{color:#0874d4}.express-message button{float:right;border:0;background:transparent;color:#164d7c;font-weight:800}.express-pro{max-width:1110px;margin:0 auto 50px;padding:30px 36px;border-radius:17px;background:linear-gradient(120deg,#102e50,#164d7d);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:25px}.express-pro .express-kicker{color:#78d8fa}.express-pro h2{font-size:25px;margin:8px 0}.express-pro p{max-width:650px;color:#d1e0ed;font-size:12px;line-height:1.7}.express-pro ul{display:flex;flex-wrap:wrap;gap:9px 24px;padding-left:17px;color:#d8e8f4;font-size:11px}.express-pro-note{font-size:10px;color:#9edcf2}.express-pro>button{flex-shrink:0;border:0;border-radius:9px;padding:14px 18px;background:#6dd4f2;color:#083254;font-size:11px;font-weight:900}@media(max-width:650px){.express-dashboard{margin:25px 14px 0;padding:18px}.express-dashboard-head{align-items:flex-start;flex-direction:column}.express-request-card{align-items:flex-start;flex-direction:column}.express-request-actions{width:100%}.express-request-actions button{flex:1}.express-pro{margin:0 14px 35px;padding:24px;align-items:flex-start;flex-direction:column}.express-join{margin-bottom:35px}}
 
 .express-notification-count{padding-top:12px;color:#75899c;font-size:10px}.express-notification-count b{color:#0874d4}
+
+
+/* LABURO: planes y microinteracciones */
+.professional-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;animation:laburo-card-in .45s ease both}
+.professional-card:hover{transform:translateY(-5px);box-shadow:0 16px 34px #0c315018;border-color:#b9d9f4}
+.professional-card-pro{border-color:#e9c76e;background:linear-gradient(155deg,#fff 55%,#fffaf0)}
+.professional-card-pro:hover{box-shadow:0 16px 36px #bd92251f}
+.pro-tag{background:linear-gradient(110deg,#fff0bd,#ffe09a);color:#8b6110;letter-spacing:.7px}
+.express-plans{max-width:1110px;margin:0 auto 52px;padding:38px 36px;border-radius:20px;background:linear-gradient(140deg,#f1f7fd,#e8f2fb);border:1px solid #dceaf6}
+.express-plans-heading{text-align:center;max-width:680px;margin:0 auto 26px}
+.express-plans-heading h2{font-size:clamp(24px,3vw,32px);letter-spacing:-1px;color:#09294d;margin:9px 0}
+.express-plans-heading p,.express-plans-foot{font-size:12px;line-height:1.7;color:#6d8297}
+.express-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:790px;margin:auto}
+.express-plan-card{position:relative;background:#fff;border:1px solid #dce7f1;border-radius:16px;padding:25px;box-shadow:0 8px 24px #143b5b0a;transition:transform .2s ease,box-shadow .2s ease}
+.express-plan-card:hover{transform:translateY(-4px);box-shadow:0 15px 30px #143b5b16}
+.express-plan-featured{border:2px solid #d9b34e;background:linear-gradient(160deg,#fff 60%,#fff8e8)}
+.express-plan-label{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#1684df}
+.express-plan-featured .express-plan-label{color:#a87912}
+.express-plan-card h3{font-size:20px;color:#123653;margin:13px 0 8px}
+.express-plan-price{display:block;font-size:31px;letter-spacing:-1px;color:#09294d}
+.express-plan-price small{font-size:11px;font-weight:600;letter-spacing:0;color:#7c8da0}
+.express-plan-card ul{padding-left:18px;margin:20px 0 24px;color:#526d83;font-size:11px;line-height:2}
+.express-plan-card button{width:100%;border:0;border-radius:9px;padding:13px;background:#087de8;color:#fff;font-size:11px;font-weight:900;transition:filter .2s ease}
+.express-plan-featured button{background:linear-gradient(110deg,#d8ad45,#f0d27b);color:#3f2c08}
+.express-plan-card button:hover{filter:brightness(1.06)}
+.express-plan-card button:disabled{opacity:.6;cursor:not-allowed}
+.express-plan-ribbon{position:absolute;right:18px;top:17px;background:#fff0bd;color:#906713;border-radius:20px;padding:5px 10px;font-size:9px;font-weight:900;letter-spacing:1px}
+.express-plans-foot{text-align:center;margin:18px 0 0}
+@keyframes laburo-card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){.express-plans{margin:0 14px 35px;padding:25px 17px}.express-plan-grid{grid-template-columns:1fr}.express-plan-card{padding:22px}}
+@media(prefers-reduced-motion:reduce){.professional-card,.express-plan-card{animation:none;transition:none}}
