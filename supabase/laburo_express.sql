@@ -184,3 +184,51 @@ grant select on public.pro_memberships to authenticated;
 -- Limit professional-side request updates to the status field only.
 revoke update on table public.service_requests from authenticated;
 grant update (status) on table public.service_requests to authenticated;
+
+
+-- Membresías obligatorias para trabajadores y profesionales que ofrecen servicios.
+create table if not exists public.professional_memberships (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  mercadopago_preapproval_id text not null unique,
+  plan text not null check (plan in ('basic','pro')),
+  status text not null default 'pending',
+  next_payment_date timestamptz,
+  updated_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+alter table public.professional_memberships enable row level security;
+drop policy if exists "Users view own professional membership" on public.professional_memberships;
+create policy "Users view own professional membership" on public.professional_memberships
+for select to authenticated using ((select auth.uid()) = user_id);
+grant select on public.professional_memberships to authenticated;
+
+-- No se puede activar un perfil profesional sin una suscripción autorizada.
+create or replace function public.laburo_require_active_membership()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.active = true and not exists (
+    select 1 from public.professional_memberships m
+    where m.user_id = new.user_id and m.status = 'authorized'
+  ) then
+    raise exception 'Necesitás una membresía LABURO activa para publicar tu perfil.';
+  end if;
+  if exists (
+    select 1 from public.professional_memberships m
+    where m.user_id = new.user_id and m.status = 'authorized'
+  ) then
+    select m.plan into new.plan from public.professional_memberships m where m.user_id = new.user_id;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists laburo_professional_membership_required on public.professional_services;
+create trigger laburo_professional_membership_required
+before insert or update of active, plan on public.professional_services
+for each row execute function public.laburo_require_active_membership();
+
+-- El vencimiento/cancelación se aplica desde el webhook verificado de Mercado Pago.
