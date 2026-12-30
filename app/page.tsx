@@ -182,6 +182,14 @@ export default function Home() {
             <div className="rubros-grid">{categories.map((cat) => <button key={cat.name} className="rubro-tile" onClick={() => { setCategory(cat.name); document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" }); }}><span className={`rubro-icon ${cat.color}`}>{cat.icon}</span><strong>{cat.name}</strong><span className="tile-arrow">↗</span></button>)}</div>
           </section>
 
+          <section className="seo-copy" aria-labelledby="seo-heading">
+            <span className="section-kicker">TRABAJO Y SERVICIOS EN UN MISMO LUGAR</span>
+            <h2 id="seo-heading">Encontrá trabajo y profesionales de oficios en Argentina</h2>
+            <p>LABURO es una plataforma para conectar a personas que buscan oportunidades laborales con trabajadores independientes, profesionales, empresas y contratistas. Explorá rubros como albañilería, electricidad, plomería, pintura, carpintería, herrería, mantenimiento y otros servicios.</p>
+            <p>Si ofrecés un oficio, podés crear tu perfil profesional y mostrar qué trabajos realizás. Si necesitás resolver una tarea, LABURO EXPRESS te permite buscar profesionales por especialidad y localidad. Comenzamos en Zona Oeste de Buenos Aires, con una propuesta pensada para conectar personas y oportunidades en más lugares.</p>
+            <a href="/express">Conocé LABURO EXPRESS y buscá profesionales <b>↗</b></a>
+          </section>
+
           <section className="feed-section" id="feed">
             <div className="feed-heading"><div><span className="section-kicker">LO QUE ESTÁ PASANDO</span><h2>Oportunidades recientes</h2><p>Publicaciones para conectar con trabajo real.</p></div><button className="feed-publish" onClick={() => openAuth("register")}>＋ Crear publicación</button></div>
             <div className="feed-toolbar"><div className="feed-tabs">{["Todos", "Empleo", "Servicio", "Contrato"].map((item) => <button key={item} className={kind === item ? "feed-tab active" : "feed-tab"} onClick={() => setKind(item)}>{item === "Todos" ? "Todo" : item + "s"}</button>)}</div><span>{visibleListings.length} avisos</span></div>
