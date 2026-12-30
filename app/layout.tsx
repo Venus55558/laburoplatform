@@ -1,19 +1,77 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const siteUrl = "https://laburoplatform.vercel.app";
+
 export const metadata: Metadata = {
-  title: "LABURO | Donde el trabajo encuentra oportunidades",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "LABURO | Encontrá trabajo, oficios y profesionales en Argentina",
+    template: "%s | LABURO",
+  },
   description:
-    "Conectamos trabajadores, profesionales, empresas y clientes en un solo lugar.",
+    "Conectá con trabajadores, profesionales, empresas y clientes en Argentina. Encontrá albañiles, electricistas, plomeros, pintores, servicios y nuevas oportunidades laborales.",
   applicationName: "LABURO",
+  keywords: [
+    "trabajo en Argentina",
+    "buscar trabajo",
+    "oficios",
+    "trabajadores",
+    "profesionales",
+    "albañiles",
+    "electricistas",
+    "plomeros",
+    "pintores",
+    "servicios a domicilio",
+    "contratistas",
+    "empleos",
+    "LABURO",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    url: siteUrl,
+    siteName: "LABURO",
+    title: "LABURO | Trabajo, oficios y oportunidades",
+    description:
+      "Encontrá trabajo, conseguí clientes y conectá con profesionales y empresas en Argentina.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LABURO | Trabajo, oficios y oportunidades",
+    description:
+      "Una plataforma para conectar trabajadores, profesionales, empresas y clientes en Argentina.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "LABURO",
+    url: siteUrl,
+    description:
+      "Plataforma argentina para conectar trabajadores, profesionales, empresas y clientes con oportunidades laborales y servicios.",
+    inLanguage: "es-AR",
+  };
+
   return (
     <html lang="es-AR">
-      <body>{children}</body>
+      <body>
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+        />
+      </body>
     </html>
   );
 }
