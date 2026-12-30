@@ -61,3 +61,25 @@
 .professional-gps-live{font-size:9px;color:#16875e;margin-top:7px;display:flex;align-items:center;gap:6px}
 .professional-gps-live i{width:7px;height:7px;background:#20b77a;border-radius:50%;box-shadow:0 0 0 4px #20b77a20}
 @media(max-width:650px){.laburo-live-map-section{padding:0 14px;margin-top:32px}.laburo-live-map-heading{align-items:flex-start;flex-direction:column}.laburo-live-map{height:330px}.laburo-map-legend{gap:8px;padding:8px;font-size:9px}}
+
+
+
+/* LABURO EXPRESS: calidez, comunidad y mapa con más vida */
+.express-hero{background:radial-gradient(circle at 78% 42%,#26a98d 0,transparent 29%),linear-gradient(115deg,#082b46 0%,#105b68 62%,#147d78 100%)}
+.express-hero-art{filter:drop-shadow(0 16px 32px #062c3b55);animation:express-float 6s ease-in-out infinite}
+.express-home-icon{background:linear-gradient(145deg,#51c9a2,#087b91)}
+.express-ring{box-shadow:0 0 0 25px #ffffff0c,0 0 0 50px #ffffff08}
+.express-float{border-radius:13px;box-shadow:0 14px 32px #032d3c55}
+.laburo-live-map-frame{border:5px solid #fff;border-radius:22px;box-shadow:0 18px 42px #0c4b4a18;background:linear-gradient(135deg,#e5f5ed,#e8f4fa)}
+.laburo-live-map{border-radius:16px}
+.laburo-map-legend{border:1px solid #e5eee9;border-radius:13px;box-shadow:0 8px 24px #123b6022}
+.laburo-map-worker,.laburo-map-customer{box-shadow:0 0 0 5px #20b77a24,0 5px 14px #173a5366;animation:map-marker-pulse 2.8s ease-in-out infinite}
+.laburo-map-customer{box-shadow:0 0 0 6px #087de828,0 5px 14px #173a5366}
+.professional-card{border-radius:17px}
+.professional-contact{background:linear-gradient(100deg,#0e9b83,#087de8);border-radius:10px;transition:transform .2s,filter .2s}
+.professional-contact:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.express-join{background:linear-gradient(120deg,#e6f8f0,#e8f5ff);border:1px solid #d9eee6}
+.express-plans{background:linear-gradient(140deg,#f2fbf7,#edf7ff);border-color:#dcefe8}
+@keyframes express-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes map-marker-pulse{0%,100%{filter:drop-shadow(0 0 0 #20b77a00)}50%{filter:drop-shadow(0 0 7px #20b77a99)}}
+@media(prefers-reduced-motion:reduce){.express-hero-art,.laburo-map-worker,.laburo-map-customer{animation:none}}
