@@ -180,3 +180,7 @@ drop policy if exists "Users view own PRO membership" on public.pro_memberships;
 create policy "Users view own PRO membership" on public.pro_memberships
 for select to authenticated using ((select auth.uid()) = user_id);
 grant select on public.pro_memberships to authenticated;
+
+-- Limit professional-side request updates to the status field only.
+revoke update on table public.service_requests from authenticated;
+grant update (status) on table public.service_requests to authenticated;
