@@ -35,3 +35,29 @@
 @keyframes laburo-card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:650px){.express-plans{margin:0 14px 35px;padding:25px 17px}.express-plan-grid{grid-template-columns:1fr}.express-plan-card{padding:22px}}
 @media(prefers-reduced-motion:reduce){.professional-card,.express-plan-card{animation:none;transition:none}}
+
+
+/* Mapa interactivo LABURO EN VIVO */
+.laburo-live-map-section{max-width:1160px;margin:46px auto 10px;padding:0 24px}
+.laburo-live-map-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.laburo-live-map-heading h2{font-size:26px;letter-spacing:-.8px;color:#09294d;margin:7px 0}
+.laburo-live-map-heading p{font-size:12px;color:#71849a;margin:0}
+.laburo-live-map-heading button{border:0;border-radius:9px;background:#087de8;color:#fff;padding:12px 16px;font-size:11px;font-weight:800;white-space:nowrap}
+.laburo-live-map-heading button:disabled{opacity:.65}
+.laburo-live-map-frame{position:relative;border:1px solid #dce7f1;border-radius:17px;overflow:hidden;background:#e6edf2;box-shadow:0 12px 30px #123b5b12}
+.laburo-live-map{height:390px;width:100%;z-index:1}
+.laburo-live-map[data-map-error="true"]:after{content:"No pudimos cargar el mapa. Revisá tu conexión e intentá nuevamente.";position:absolute;inset:0;display:grid;place-items:center;padding:25px;text-align:center;color:#45627b;background:#edf3f7;font-size:13px}
+.laburo-map-legend{position:absolute;z-index:500;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:12px;background:#fff;padding:10px 12px;border-radius:10px;box-shadow:0 4px 15px #082b4822;font-size:10px;color:#526a7f}
+.laburo-map-legend span{display:flex;align-items:center;gap:6px}
+.laburo-map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.laburo-map-legend-client{background:#087de8}.laburo-map-legend-online{background:#20b77a}.laburo-map-legend-offline{background:#a8b4c0}
+.laburo-map-marker-wrap{background:transparent;border:0}
+.laburo-map-worker,.laburo-map-customer{width:29px;height:29px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid white;box-shadow:0 3px 10px #173a5366;font-size:13px;color:white;background:#20b77a}
+.laburo-map-worker>*{transform:rotate(45deg)}
+.laburo-map-worker-off{background:#a8b4c0}
+.laburo-map-customer{background:#087de8;font-size:17px;border-radius:50%;transform:none}
+.laburo-map-privacy{font-size:10px;line-height:1.6;color:#8392a1;margin:9px 3px 0}
+.professional-distance{font-size:10px;font-weight:800;color:#176da9;margin-top:8px}
+.professional-gps-live{font-size:9px;color:#16875e;margin-top:7px;display:flex;align-items:center;gap:6px}
+.professional-gps-live i{width:7px;height:7px;background:#20b77a;border-radius:50%;box-shadow:0 0 0 4px #20b77a20}
+@media(max-width:650px){.laburo-live-map-section{padding:0 14px;margin-top:32px}.laburo-live-map-heading{align-items:flex-start;flex-direction:column}.laburo-live-map{height:330px}.laburo-map-legend{gap:8px;padding:8px;font-size:9px}}
