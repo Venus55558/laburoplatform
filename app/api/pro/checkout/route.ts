@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const accessToken = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+    const accessToken = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const mpToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
@@ -34,6 +34,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Las membresías están destinadas a trabajadores y profesionales que ofrecen servicios." }, { status: 403 });
     }
 
+    const currentMembershipResponse = await fetch(`${supabaseUrl}/rest/v1/professional_memberships?select=status,plan&user_id=eq.${encodeURIComponent(user.id)}&limit=1`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}` }, cache: "no-store"
+    });
+    const currentMembership = await currentMembershipResponse.json();
+    if (currentMembershipResponse.ok && Array.isArray(currentMembership) && currentMembership[0]?.status === "authorized") {
+      return NextResponse.json({ error: "Ya tenés una membresía activa. Para evitar cobros duplicados, primero debés cancelarla antes de cambiar de plan." }, { status: 409 });
+    }
+
     const mpResponse = await fetch("https://api.mercadopago.com/preapproval", {
       method: "POST",
       headers: { Authorization: `Bearer ${mpToken}`, "Content-Type": "application/json" },
@@ -43,7 +51,7 @@ export async function POST(request: Request) {
         metadata: { user_id: user.id, plan },
         payer_email: user.email,
         auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: price, currency_id: "ARS" },
-        back_url: `${siteUrl.replace(/\\/$/, "")}/express?membership=return`,
+        back_url: `${siteUrl.replace(/\/$/, "")}/express?membership=return`,
         status: "pending"
       }), cache: "no-store"
     });
