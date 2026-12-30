@@ -151,6 +151,11 @@ export default function Home() {
         <button onClick={() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" })}>Buscar <b>→</b></button>
       </section>
 
+      <section className="human-band" aria-label="Una comunidad de trabajo y oportunidades">
+        <div className="human-band-copy"><span className="section-kicker">PERSONAS QUE HACEN QUE TODO PASE</span><h2>Detrás de cada trabajo,<br/><em>hay una historia que merece avanzar.</em></h2><p>Un oficio, una idea, una oportunidad. LABURO acerca a quienes necesitan una mano con quienes saben cómo darla.</p><div className="human-band-points"><span>✦ Talento que se encuentra</span><span>♥ Confianza para crecer</span><span>↗ Oportunidades reales</span></div></div>
+        <div className="human-photo-grid" aria-hidden="true"><div className="human-photo human-photo-one"><span>Construimos juntos</span></div><div className="human-photo human-photo-two"><span>El valor de tu trabajo</span></div><div className="human-photo human-photo-three"><span>Personas que conectan</span></div><div className="human-photo-sticker">¡Vamos por más! <b>✦</b></div></div>
+      </section>
+
       <section className="learn-section" id="conoce-laburo">
         <div className="learn-heading">
           <div><span className="section-kicker">UNA NUEVA FORMA DE CONECTAR</span><h2>Conocé LABURO</h2><p>Descubrí cómo funciona y cómo puede acercarte a nuevas oportunidades.</p></div>
