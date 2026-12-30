@@ -186,7 +186,7 @@ export default function Home() {
             <span className="section-kicker">TRABAJO Y SERVICIOS EN UN MISMO LUGAR</span>
             <h2 id="seo-heading">Encontrá trabajo y profesionales de oficios en Argentina</h2>
             <p>LABURO es una plataforma para conectar a personas que buscan oportunidades laborales con trabajadores independientes, profesionales, empresas y contratistas. Explorá rubros como albañilería, electricidad, plomería, pintura, carpintería, herrería, mantenimiento y otros servicios.</p>
-            <p>Si ofrecés un oficio, podés crear tu perfil profesional y mostrar qué trabajos realizás. Si necesitás resolver una tarea, LABURO EXPRESS te permite buscar profesionales por especialidad y localidad. Comenzamos en Zona Oeste de Buenos Aires, con una propuesta pensada para conectar personas y oportunidades en más lugares.</p>
+            <p>Si ofrecés un oficio, podés crear tu perfil profesional y mostrar qué trabajos realizás. Si necesitás resolver una tarea, LABURO EXPRESS te permite buscar profesionales por especialidad y localidad. LABURO nace con alcance nacional: personas de cualquier provincia pueden registrarse, publicar oportunidades y buscar servicios. La disponibilidad concreta depende de los profesionales y avisos publicados en cada localidad.</p>
             <a href="/express">Conocé LABURO EXPRESS y buscá profesionales <b>↗</b></a>
           </section>
 
@@ -204,7 +204,7 @@ export default function Home() {
 
         <aside className="side-column">
           <section className="side-card side-join"><span className="side-spark">✦</span><span className="section-kicker">TU PRÓXIMA OPORTUNIDAD</span><h3>Tu talento merece ser visto.</h3><p>Creá tu perfil y empezá a conectar con personas y proyectos.</p><button onClick={() => openAuth("register")}>Crear mi cuenta ↗</button><small>Para trabajadores, profesionales y empresas.</small></section>
-          <section className="side-card side-zone"><span className="section-kicker">CERCA TUYO</span><h3>Empezamos en Zona Oeste</h3><p>Oportunidades y servicios en tu zona.</p><div className="zone-list"><span>Morón</span><span>Merlo</span><span>Ituzaingó</span><span>La Matanza</span><span>Moreno</span><span>Ramos Mejía</span></div></section>
+          <section className="side-card side-zone"><span className="section-kicker">CERCA TUYO</span><h3>En toda Argentina</h3><p>Una red nacional que crece con cada trabajador, empresa y cliente que se suma.</p><div className="zone-list"><span>Buenos Aires</span><span>Córdoba</span><span>Santa Fe</span><span>Mendoza</span><span>Entre Ríos</span><span>Y todas las provincias</span></div></section>
           <section className="side-card side-how"><span className="section-kicker">ASÍ DE SIMPLE</span><div><b>01</b><span><strong>Encontrá</strong><small>Explorá trabajos y servicios.</small></span></div><div><b>02</b><span><strong>Conectá</strong><small>Contactá con quien necesitás.</small></span></div><div><b>03</b><span><strong>Avanzá</strong><small>Hacé crecer tu próximo proyecto.</small></span></div></section>
         </aside>
       </div>
