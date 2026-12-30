@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import type { Viewport } from "next";
+import PWARegister from "@/components/PWARegister";
 
 const siteUrl = "https://laburoplatform.vercel.app";
 
@@ -12,6 +14,8 @@ export const metadata: Metadata = {
   description:
     "Conectá con trabajadores, profesionales, empresas y clientes en Argentina. Encontrá albañiles, electricistas, plomeros, pintores, servicios y nuevas oportunidades laborales.",
   applicationName: "LABURO",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/laburo-icon.svg", shortcut: "/laburo-icon.svg" },
   keywords: [
     "trabajo en Argentina",
     "buscar trabajo",
@@ -48,6 +52,13 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#080b0a",
 };
 
 export default function RootLayout({
