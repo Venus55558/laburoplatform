@@ -157,3 +157,30 @@
 .professional-review-quote{padding:9px 10px;border-left:3px solid #a8ed00;background:#fbfcf8;border-radius:0 8px 8px 0}
 .professional-review-quote span{font-size:10px;letter-spacing:1px;color:#d39a00}
 .professional-review-quote p{font-size:10px;line-height:1.5;color:#5d685f;margin:4px 0 0;min-height:0}
+
+
+/* Centro de ayuda, mecanismo de trabajo y canal de quejas */
+.laburo-help-section{max-width:1200px;margin:76px auto;padding:0 24px}
+.laburo-help-heading{max-width:720px;margin:0 auto 28px;text-align:center}
+.laburo-help-heading h2{font-size:clamp(27px,4vw,39px);line-height:1.12;margin:10px 0;color:#111915}
+.laburo-help-heading p{font-size:14px;line-height:1.7;color:#68736c}
+.laburo-help-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;align-items:start}
+.laburo-faq-list,.laburo-complaint-form{border:1px solid #c7ced0;border-radius:18px;background:#fff;padding:22px;box-shadow:0 12px 32px #080b0a0a}
+.laburo-faq-list h3,.laburo-complaint-form h3{font-size:20px;margin:0 0 16px;color:#151b18}
+.laburo-faq-list details{border-top:1px solid #e6ebe7;padding:14px 0}
+.laburo-faq-list details:last-child{border-bottom:1px solid #e6ebe7}
+.laburo-faq-list summary{cursor:pointer;list-style:none;padding-right:24px;position:relative;font-size:13px;line-height:1.5;font-weight:800;color:#26312a}
+.laburo-faq-list summary::-webkit-details-marker{display:none}
+.laburo-faq-list summary:after{content:"+";position:absolute;right:2px;top:-2px;color:#6b9700;font-size:20px}
+.laburo-faq-list details[open] summary:after{content:"−"}
+.laburo-faq-list details p{font-size:12px;line-height:1.75;color:#66716a;margin:10px 0 0}
+.laburo-complaint-form{display:flex;flex-direction:column;gap:12px;background:linear-gradient(150deg,#111715,#202825);border-color:#aeb8b455}
+.laburo-complaint-form h3,.laburo-complaint-form p{color:#f4f7f5}
+.laburo-complaint-form p{font-size:12px;line-height:1.65;margin:-8px 0 4px;color:#c7ced0}
+.laburo-complaint-form label{display:flex;flex-direction:column;gap:6px;color:#edf2ee;font-size:11px;font-weight:800}
+.laburo-complaint-form input,.laburo-complaint-form select,.laburo-complaint-form textarea{width:100%;border:1px solid #9ca8a477;border-radius:9px;background:#f8faf8;color:#172019;padding:11px;font:inherit;font-size:12px;outline-offset:2px}
+.laburo-complaint-form textarea{resize:vertical;min-height:110px;line-height:1.5}
+.laburo-complaint-form small{font-size:10px;line-height:1.6;color:#c7ced0}
+.laburo-complaint-form .express-submit{background:linear-gradient(110deg,#b7ff00,#8fdb00);color:#10150a;border:0;border-radius:10px;padding:13px;font-weight:900}
+.express-footer a[href="#ayuda"]{color:#b7ff00;text-decoration:none;font-weight:800}
+@media(max-width:780px){.laburo-help-section{margin:52px auto;padding:0 14px}.laburo-help-grid{grid-template-columns:1fr}.laburo-faq-list,.laburo-complaint-form{padding:17px}}
