@@ -135,3 +135,20 @@
 .express-submit:hover,.express-publish:hover,.professional-contact:hover,.express-search>button:hover,.express-plan-card button:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 8px 20px #b7ff0030}
 .express-eyebrow i,.professional-gps-live i,.laburo-map-legend-online{animation:express-breathe 2.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.express-ring,.express-home-icon,.express-float-a,.express-float-b,.professional-card{animation:none!important}.professional-card,.express-plan-card{transition:none!important}}
+
+
+/* Fichas profesionales ampliadas y reputación verificada */
+.professional-card{padding:20px;display:flex;flex-direction:column;gap:10px}
+.professional-rating{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 11px;border-radius:10px;background:#f3f7ed;border:1px solid #e0ebd1}
+.professional-stars{color:#e0a900;letter-spacing:1px;font-size:15px}
+.professional-rating strong{font-size:13px;color:#172019}
+.professional-rating small{font-size:10px;color:#748078}
+.professional-profile-details{padding:12px;border-radius:11px;background:#f7f9f7;border:1px solid #e4e9e5}
+.professional-profile-details p{min-height:0;margin:0 0 10px;font-size:11px;line-height:1.65;color:#47534c;white-space:pre-wrap}
+.professional-profile-details div{font-size:10px;line-height:1.6;color:#66716a;margin-top:5px}
+.professional-profile-details b{color:#27332b}
+.professional-profile-details a{display:inline-block;margin-top:9px;color:#527d00;font-size:10px;font-weight:800;text-decoration:none}
+.express-review-button{border:1px solid #a8ed00;border-radius:9px;background:#effbd6;color:#23320a;padding:10px 13px;font-size:10px;font-weight:900}
+.express-review-button:disabled{opacity:.6}
+.express-modal textarea{min-height:88px;resize:vertical}
+@media(max-width:520px){.professional-card{padding:17px}.professional-rating{gap:5px}}
