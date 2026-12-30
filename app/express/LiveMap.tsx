@@ -10,6 +10,7 @@ export type MapProvider = {
   plan: "basic" | "pro";
   latitude?: number | null;
   longitude?: number | null;
+  location_updated_at?: string | null;
 };
 
 type Props = {
@@ -75,7 +76,7 @@ export default function LiveMap({ providers, customerLocation, onLocate, locatin
       points.push(pos);
     }
     providers.forEach(provider => {
-      if (typeof provider.latitude !== "number" || typeof provider.longitude !== "number") return;
+      if (typeof provider.latitude !== "number" || typeof provider.longitude !== "number" || !provider.location_updated_at || Date.now() - new Date(provider.location_updated_at).getTime() > 5 * 60 * 1000) return;
       const pos: [number, number] = [provider.latitude, provider.longitude];
       const html = provider.available_now
         ? '<div class="laburo-map-worker">●</div>'
