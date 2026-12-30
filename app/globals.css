@@ -144,3 +144,10 @@ h1,h2,h3,p{margin-top:0}.hero h1{font:800 clamp(38px,5vw,58px)/1.08 Manrope,sans
 @keyframes human-orbit{to{transform:rotate(360deg)}}
 @media(max-width:760px){.human-band{margin:18px 13px 10px;padding:22px 17px;grid-template-columns:1fr;gap:17px;border-radius:19px}.human-band-copy{padding:0}.human-band-copy h2{font-size:25px}.human-photo-grid{height:235px}.human-band-points{gap:6px}.human-band-points span{font-size:8px;padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){.hero-visual,.market-hero:before{animation:none}.rubro-tile,.feed-card,.learn-guide{transition:none}}
+
+.seo-copy{margin:36px 0 30px;padding:24px 25px;border:1px solid #e4eee9;border-radius:16px;background:linear-gradient(135deg,#f5fbf7,#f3f8ff)}
+.seo-copy h2{font:800 22px/1.25 Manrope,sans-serif;letter-spacing:-.6px;color:#123a51;margin:10px 0}
+.seo-copy p{max-width:780px;font-size:11px;line-height:1.8;color:#667e8d;margin:8px 0}
+.seo-copy a{display:inline-block;margin-top:8px;color:#087de8;font-size:10px;font-weight:800}
+.seo-copy a b{margin-left:6px;font-size:15px}
+@media(max-width:700px){.seo-copy{padding:18px;margin:27px 0}.seo-copy h2{font-size:19px}}
