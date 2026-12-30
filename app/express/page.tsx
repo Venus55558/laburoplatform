@@ -33,15 +33,22 @@ export default function LaburoExpress() {
   const [dashboardTab, setDashboardTab] = useState<"incoming" | "outgoing">("incoming");
   const [notice, setNotice] = useState("");
   const [proCheckoutBusy, setProCheckoutBusy] = useState(false);
+  const [membership, setMembership] = useState<{status:string;plan:"basic"|"pro"}|null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
   async function loadProviders() {
     if (!supabase) { setLoading(false); setMessage("La conexión con la base de datos todavía no está configurada."); return; }
     setLoading(true);
-    const { data, error } = await supabase.from("professional_services").select("*").eq("active", true).order("available_now", { ascending: false }).order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("professional_services").select("*").eq("active", true).order("plan", { ascending: false }).order("available_now", { ascending: false }).order("created_at", { ascending: false });
     if (error) setMessage("No pudimos cargar los profesionales. Verificá que esté instalada la actualización de LABURO EXPRESS en Supabase.");
     else setProviders((data || []) as Provider[]);
     setLoading(false);
+  }
+
+  async function loadMembership(uid: string) {
+    if (!supabase) return;
+    const { data } = await supabase.from("professional_memberships").select("status,plan").eq("user_id", uid).maybeSingle();
+    setMembership(data && data.status === "authorized" ? { status: data.status, plan: data.plan } : null);
   }
 
   async function loadRequests(uid: string) {
@@ -65,8 +72,8 @@ export default function LaburoExpress() {
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     const client = supabase;
-    client.auth.getUser().then(({ data }) => { const uid = data.user?.id ?? null; setUserId(uid); if (uid) loadRequests(uid); });
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => { const uid = session?.user.id ?? null; setUserId(uid); if (uid) loadRequests(uid); else setRequests([]); });
+    client.auth.getUser().then(({ data }) => { const uid = data.user?.id ?? null; setUserId(uid); if (uid) { loadRequests(uid); loadMembership(uid); } });
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => { const uid = session?.user.id ?? null; setUserId(uid); if (uid) { loadRequests(uid); loadMembership(uid); } else { setRequests([]); setMembership(null); } });
     loadProviders();
     const channel = client.channel("laburo-express-live")
       .on("postgres_changes", { event: "*", schema: "public", table: "service_requests" }, async (payload) => {
@@ -93,6 +100,7 @@ export default function LaburoExpress() {
   async function publishService(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !userId) { setMessage("Ingresá a tu cuenta desde la página principal para publicar tu perfil."); return; }
+    if (!membership) { setMessage("Para publicar y recibir trabajos necesitás una membresía activa. Elegí Básica o PRO."); return; }
     setSaving(true); setMessage("");
     const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
     const { error } = await supabase.from("professional_services").upsert({
@@ -118,14 +126,14 @@ export default function LaburoExpress() {
     setRequesting(null);
   }
 
-  async function startProCheckout() {
-    if (!supabase || !userId) { setNotice("Ingresá a tu cuenta para contratar LABURO PRO."); return; }
+  async function startMembershipCheckout(plan: "basic" | "pro") {
+    if (!supabase || !userId) { setNotice("Ingresá a tu cuenta para contratar una membresía."); return; }
     setProCheckoutBusy(true);
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) { setNotice("Tu sesión venció. Volvé a ingresar."); setProCheckoutBusy(false); return; }
     try {
-      const response = await fetch("/api/pro/checkout", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetch("/api/pro/checkout", { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
       const result = await response.json();
       if (!response.ok || !result.checkoutUrl) setNotice(result.error || "No pudimos iniciar el pago.");
       else window.location.assign(result.checkoutUrl);
@@ -161,11 +169,11 @@ export default function LaburoExpress() {
       <label className="express-available-filter"><input type="checkbox" checked={availableOnly} onChange={e=>setAvailableOnly(e.target.checked)}/> Mostrar solamente disponibles ahora <span className="live-dot"/></label>
       {message && <div className="express-message" role="status">{message}</div>}
       {loading ? <div className="express-empty">Buscando profesionales...</div> : filtered.length===0 ? <div className="express-empty"><div>⌕</div><h3>Todavía no hay profesionales publicados con estos filtros.</h3><p>Estamos preparando la red inicial de LABURO. Podés ser uno de los primeros en registrarte.</p><button onClick={()=>setShowPublish(true)}>Publicar mi perfil profesional</button></div> :
-      <div className="express-grid">{filtered.map(p=><article className="professional-card" key={p.id}><div className="professional-top"><div className="professional-avatar">{p.display_name.slice(0,1).toUpperCase()}</div><div className="professional-name"><strong>{p.display_name}</strong><span>{p.category}</span></div>{p.plan==="pro"&&<span className="pro-tag">PRO</span>}</div><div className="professional-location">⌖ {p.locality}, Buenos Aires</div><p>{p.description || "Profesional independiente registrado en LABURO."}</p><div className="professional-status">{p.available_now?<><i className="live-dot"/> Disponible ahora</>:<><i className="offline-dot"/> No disponible ahora</>}</div><button className="professional-contact" disabled={requesting===p.id || p.user_id===userId} onClick={()=>requestService(p)}>{p.user_id===userId?"Este es tu perfil":requesting===p.id?"Enviando...":"Solicitar servicio →"}</button></article>)}</div>}
+      <div className="express-grid">{filtered.map(p=><article className={`professional-card ${p.plan==="pro"?"professional-card-pro":""}`} key={p.id}><div className="professional-top"><div className="professional-avatar">{p.display_name.slice(0,1).toUpperCase()}</div><div className="professional-name"><strong>{p.display_name}</strong><span>{p.category}</span></div>{p.plan==="pro"&&<span className="pro-tag">PRO</span>}</div><div className="professional-location">⌖ {p.locality}, Buenos Aires</div><p>{p.description || "Profesional independiente registrado en LABURO."}</p><div className="professional-status">{p.available_now?<><i className="live-dot"/> Disponible ahora</>:<><i className="offline-dot"/> No disponible ahora</>}</div><button className="professional-contact" disabled={requesting===p.id || p.user_id===userId} onClick={()=>requestService(p)}>{p.user_id===userId?"Este es tu perfil":requesting===p.id?"Enviando...":"Solicitar servicio →"}</button></article>)}</div>}
     </section>
-    <section className="express-join"><div><span className="express-kicker">¿TRABAJÁS POR TU CUENTA?</span><h2>Que te encuentren cuando te necesitan.</h2><p>Creá tu perfil gratuito, indicá tus oficios y activá tu disponibilidad para recibir solicitudes.</p></div><button onClick={()=>setShowPublish(true)}>Sumarme a LABURO →</button></section>
-    <section className="express-pro"><div><span className="express-kicker">CRECÉ CON LABURO PRO</span><h2>Más visibilidad para tu trabajo.</h2><p>Estamos preparando el plan PRO con perfil destacado, estadísticas y herramientas para conseguir más clientes. La búsqueda y contratación seguirá siendo gratuita para los clientes.</p><ul><li>Perfil destacado en resultados</li><li>Insignia LABURO PRO</li><li>Estadísticas de visitas y consultas</li><li>Más espacio para mostrar tus trabajos</li></ul><span className="express-pro-note">Membresía mensual con renovación automática. El cobro se activa al configurar las credenciales de Mercado Pago.</span></div><button onClick={startProCheckout} disabled={proCheckoutBusy}>{proCheckoutBusy?"Conectando...":"Contratar LABURO PRO"}</button></section>
+    <section className="express-join"><div><span className="express-kicker">¿TRABAJÁS POR TU CUENTA?</span><h2>Que te encuentren cuando te necesitan.</h2><p>Creá tu cuenta gratis, elegí una membresía profesional y empezá a recibir solicitudes de trabajo.</p></div><button onClick={()=>membership?setShowPublish(true):document.querySelector(".express-plans")?.scrollIntoView({behavior:"smooth"})}>{membership?"Completar mi perfil →":"Ver membresías →"}</button></section>
+    <section className="express-plans"><div className="express-plans-heading"><span className="express-kicker">TU TRABAJO MERECE OPORTUNIDADES</span><h2>Elegí cómo querés aparecer en LABURO.</h2><p>Los clientes buscan y solicitan servicios gratis. Los profesionales eligen una membresía mensual para publicar y recibir trabajos.</p></div><div className="express-plan-grid"><article className="express-plan-card"><span className="express-plan-label">PARA EMPEZAR</span><h3>LABURO Básico</h3><strong className="express-plan-price">$5.000 <small>/ mes</small></strong><ul><li>Perfil profesional publicado</li><li>Aparecer en las búsquedas</li><li>Recibir solicitudes de trabajo</li><li>Administrar tus pedidos en EXPRESS</li></ul><button onClick={()=>startMembershipCheckout("basic")} disabled={proCheckoutBusy || membership?.plan==="basic"}>{membership?.plan==="basic"?"Tu plan actual":proCheckoutBusy?"Conectando...":"Elegir Básico"}</button></article><article className="express-plan-card express-plan-featured"><span className="express-plan-label">MÁXIMA VISIBILIDAD</span><span className="express-plan-ribbon">PRO</span><h3>LABURO PRO</h3><strong className="express-plan-price">$10.000 <small>/ mes</small></strong><ul><li>Todo lo incluido en Básico</li><li>Prioridad en los primeros puestos</li><li>Insignia de profesional PRO</li><li>Mayor visibilidad en las búsquedas</li></ul><button onClick={()=>startMembershipCheckout("pro")} disabled={proCheckoutBusy || membership?.plan==="pro"}>{membership?.plan==="pro"?"Tu plan actual":proCheckoutBusy?"Conectando...":"Elegir PRO"}</button></article></div><p className="express-plans-foot">{membership?`Tu membresía activa es ${membership.plan==="pro"?"LABURO PRO":"LABURO Básico"}.`:"La publicación profesional requiere una membresía activa. El pago se procesa de forma segura mediante Mercado Pago."}</p></section>
     <footer className="express-footer"><Link href="/">LABURO.</Link><span>La plataforma que conecta trabajo y oportunidades · Argentina</span></footer>
-    {showPublish&&<div className="express-modal-backdrop" onClick={()=>setShowPublish(false)}><form className="express-modal" onSubmit={publishService} onClick={e=>e.stopPropagation()}><button type="button" className="express-modal-close" onClick={()=>setShowPublish(false)}>×</button><span className="express-kicker">TU PERFIL EN LABURO</span><h2>Ofrecé tus servicios</h2><p>Completá tus datos para aparecer en las búsquedas.</p><label>Nombre o nombre comercial<input required value={form.display_name} onChange={e=>setForm({...form,display_name:e.target.value})} placeholder="Ej.: Juan Pérez"/></label><label>Rubro principal<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.filter(c=>c!=="Todos").map(c=><option key={c}>{c}</option>)}</select></label><label>Localidad<input required value={form.locality} onChange={e=>setForm({...form,locality:e.target.value})} placeholder="Ej.: Isidro Casanova"/></label><label>Descripción de tus servicios<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Experiencia, trabajos que realizás y horarios..." rows={3}/></label><label className="express-check"><input type="checkbox" checked={form.available_now} onChange={e=>setForm({...form,available_now:e.target.checked})}/> Estoy disponible para recibir trabajos ahora</label><button className="express-submit" disabled={saving}>{saving?"Publicando...":"Publicar perfil gratuito"}</button>{!userId&&<small>Para publicar, primero necesitás iniciar sesión en la página principal de LABURO.</small>}</form></div>}
+    {showPublish&&<div className="express-modal-backdrop" onClick={()=>setShowPublish(false)}><form className="express-modal" onSubmit={publishService} onClick={e=>e.stopPropagation()}><button type="button" className="express-modal-close" onClick={()=>setShowPublish(false)}>×</button><span className="express-kicker">TU PERFIL EN LABURO</span><h2>Ofrecé tus servicios</h2><p>Con una membresía activa podés aparecer en las búsquedas y recibir solicitudes.</p><label>Nombre o nombre comercial<input required value={form.display_name} onChange={e=>setForm({...form,display_name:e.target.value})} placeholder="Ej.: Juan Pérez"/></label><label>Rubro principal<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.filter(c=>c!=="Todos").map(c=><option key={c}>{c}</option>)}</select></label><label>Localidad<input required value={form.locality} onChange={e=>setForm({...form,locality:e.target.value})} placeholder="Ej.: Isidro Casanova"/></label><label>Descripción de tus servicios<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Experiencia, trabajos que realizás y horarios..." rows={3}/></label><label className="express-check"><input type="checkbox" checked={form.available_now} onChange={e=>setForm({...form,available_now:e.target.checked})}/> Estoy disponible para recibir trabajos ahora</label>{!membership&&<div className="express-message">Necesitás una membresía activa para publicar tu perfil. Elegí Básico ($5.000/mes) o PRO ($10.000/mes) en la sección de planes.</div>}<button className="express-submit" disabled={saving||!membership}>{saving?"Publicando...":membership?"Publicar mi perfil":"Membresía requerida"}</button>{!userId&&<small>Para publicar, primero necesitás iniciar sesión en la página principal de LABURO.</small>}</form></div>}
   </main>;
 }
