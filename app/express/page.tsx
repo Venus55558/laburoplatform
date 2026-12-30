@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase/client";
 import "./express.css";
 import LiveMap from "./LiveMap";
 
-type ServiceRequest = { id: string; customer_id: string; provider_id: string; description: string; locality: string; status: "pending" | "accepted" | "declined" | "completed" | "cancelled"; created_at: string; direction: "incoming" | "outgoing"; otherParty: string; category?: string; };
+type ServiceRequest = { id: string; customer_id: string; provider_id: string; description: string; locality: string; service_address?: string | null; status: "pending" | "accepted" | "in_progress" | "declined" | "completed" | "cancelled"; created_at: string; started_at?: string | null; started_latitude?: number | null; started_longitude?: number | null; completed_at?: string | null; completion_report?: string | null; completed_latitude?: number | null; completed_longitude?: number | null; customer_confirmed_at?: string | null; direction: "incoming" | "outgoing"; otherParty: string; category?: string; };
 
 type Provider = {
   id: string; user_id: string; display_name: string; category: string;
@@ -190,9 +190,11 @@ export default function LaburoExpress() {
     if (!supabase || !userId) { setMessage("Para solicitar un servicio, primero ingresá o creá tu cuenta desde LABURO."); return; }
     const description = window.prompt("Contale al profesional qué trabajo necesitás y cuándo:");
     if (!description?.trim()) return;
+    const serviceAddress = window.prompt("Indicá el domicilio exacto donde se realizará el trabajo (calle y altura, piso/depto si corresponde):");
+    if (!serviceAddress?.trim()) { setMessage("Necesitamos el domicilio para registrar el inicio y cierre del servicio."); return; }
     setRequesting(provider.id); setMessage("");
     const { error } = await supabase.from("service_requests").insert({
-      customer_id: userId, provider_id: provider.id, description: description.trim(), locality: `${provider.locality}${provider.province ? ", " + provider.province : ""}`, status: "pending"
+      customer_id: userId, provider_id: provider.id, description: description.trim(), service_address: serviceAddress.trim(), locality: `${provider.locality}${provider.province ? ", " + provider.province : ""}`, status: "pending"
     });
     if (error) setMessage("No se pudo enviar la solicitud: " + error.message);
     else setMessage("Solicitud enviada. El profesional podrá revisar tu pedido desde su cuenta.");
@@ -242,12 +244,56 @@ export default function LaburoExpress() {
     setProCheckoutBusy(false);
   }
 
-  async function updateRequestStatus(requestId: string, status: "accepted" | "declined" | "completed") {
+  async function updateRequestStatus(requestId: string, status: "accepted" | "declined") {
     if (!supabase) return;
     setRequestBusy(requestId);
     const { error } = await supabase.from("service_requests").update({ status }).eq("id", requestId);
     if (error) setMessage("No pudimos actualizar la solicitud: " + error.message);
-    else { setNotice(status === "accepted" ? "Solicitud aceptada. ¡Ya podés coordinar con el cliente!" : status === "completed" ? "Trabajo marcado como finalizado." : "Solicitud rechazada."); if (userId) await loadRequests(userId); }
+    else { setNotice(status === "accepted" ? "Solicitud aceptada. Cuando llegues al domicilio, registrá el inicio de actividad." : "Solicitud rechazada."); if (userId) await loadRequests(userId); }
+    setRequestBusy(null);
+  }
+
+  function getCurrentCoordinates(): Promise<{ latitude: number; longitude: number } | null> {
+    return new Promise(resolve => {
+      if (!navigator.geolocation) { resolve(null); return; }
+      navigator.geolocation.getCurrentPosition(position => resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }), () => resolve(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 });
+    });
+  }
+
+  async function startService(request: ServiceRequest) {
+    if (!supabase || !userId || request.direction !== "incoming" || request.status !== "accepted") return;
+    setRequestBusy(request.id);
+    const coords = await getCurrentCoordinates();
+    const { error } = await supabase.from("service_requests").update({
+      status: "in_progress", started_at: new Date().toISOString(),
+      started_latitude: coords?.latitude ?? null, started_longitude: coords?.longitude ?? null
+    }).eq("id", request.id).eq("status", "accepted");
+    if (error) setNotice("No se pudo registrar el inicio. Aplicá primero la actualización de LABURO en Supabase.");
+    else { setNotice(coords ? "Inicio registrado con ubicación GPS." : "Inicio registrado con fecha y hora. No se pudo obtener GPS."); await loadRequests(userId); }
+    setRequestBusy(null);
+  }
+
+  async function closeService(request: ServiceRequest) {
+    if (!supabase || !userId || request.direction !== "incoming" || request.status !== "in_progress") return;
+    const report = window.prompt("Reporte de cierre: describí brevemente qué trabajo realizaste y si quedó alguna observación.");
+    if (!report?.trim() || report.trim().length < 8) { setNotice("El reporte de cierre debe tener al menos 8 caracteres."); return; }
+    setRequestBusy(request.id);
+    const coords = await getCurrentCoordinates();
+    const { error } = await supabase.from("service_requests").update({
+      status: "completed", completed_at: new Date().toISOString(), completion_report: report.trim(),
+      completed_latitude: coords?.latitude ?? null, completed_longitude: coords?.longitude ?? null
+    }).eq("id", request.id).eq("status", "in_progress");
+    if (error) setNotice("No se pudo cerrar el servicio. Verificá que la actualización de Supabase esté instalada.");
+    else { setNotice("Cierre reportado. El cliente podrá revisar y confirmar el servicio."); await loadRequests(userId); }
+    setRequestBusy(null);
+  }
+
+  async function confirmService(request: ServiceRequest) {
+    if (!supabase || !userId || request.direction !== "outgoing" || request.status !== "completed" || request.customer_confirmed_at) return;
+    setRequestBusy(request.id);
+    const { error } = await supabase.from("service_requests").update({ customer_confirmed_at: new Date().toISOString() }).eq("id", request.id).is("customer_confirmed_at", null);
+    if (error) setNotice("No pudimos confirmar el servicio. Intentá nuevamente.");
+    else { setNotice("Servicio confirmado. ¡Gracias por usar LABURO!"); await loadRequests(userId); }
     setRequestBusy(null);
   }
 
@@ -274,7 +320,7 @@ export default function LaburoExpress() {
     <header className="express-nav"><Link href="/" className="express-brand"><span>L</span> LABURO<span className="brand-point">.</span></Link><div className="express-nav-links"><Link href="/">Inicio LABURO</Link><a href="#profesionales">Profesionales</a><a href="#publicar">Sumarme</a></div><button className="express-outline" onClick={() => userId ? setShowPublish(true) : (window.location.href = "/")}>{userId ? "Mi perfil profesional" : "Ingresar / Registrarme"}</button></header>
     <section className="express-hero"><div className="express-hero-copy"><span className="express-eyebrow"><i/> SERVICIOS EN TODA ARGENTINA</span><h1>¿Qué necesitás<br/><em>resolver hoy?</em></h1><p>Encontrá profesionales en cualquier provincia, filtrá por localidad y consultá quién está disponible. Buscar y solicitar servicios es gratis.</p><div className="express-hero-pills"><span>✓ Búsqueda gratuita</span><span>✓ Contacto directo</span><span>✓ Toda Argentina</span></div></div><div className="express-hero-art"><div className="express-ring"><div className="express-home-icon">⌂</div></div><div className="express-float express-float-a">🛠️ <b>Oficios y servicios</b></div><div className="express-float express-float-b">📍 <b>Profesionales cerca</b></div></div></section>
     <section className="express-search"><label><span>⌕</span><input value={locality} onChange={e=>setLocality(e.target.value)} placeholder="Buscá por localidad o provincia: Córdoba, Mendoza, Morón..." /></label><button onClick={()=>document.getElementById("profesionales")?.scrollIntoView({behavior:"smooth"})}>Buscar profesionales →</button></section>
-    <section className="express-dashboard"><div className="express-dashboard-head"><div><span className="express-kicker">TU ACTIVIDAD</span><h2>Solicitudes y trabajos</h2><p>Administrá los pedidos que recibís y los servicios que solicitaste.</p></div><button className="express-outline" onClick={toggleAvailability}>Cambiar disponibilidad</button></div><div className="express-notification-count">Notificaciones sin leer: <b>{unreadCount}</b></div><div className="express-dashboard-tabs"><button className={dashboardTab==="incoming"?"active":""} onClick={()=>setDashboardTab("incoming")}>Solicitudes recibidas ({requests.filter(r=>r.direction==="incoming").length})</button><button className={dashboardTab==="outgoing"?"active":""} onClick={()=>setDashboardTab("outgoing")}>Mis pedidos ({requests.filter(r=>r.direction==="outgoing").length})</button></div>{notice&&<div className="express-message">{notice}<button onClick={()=>setNotice("")}>Cerrar</button></div>}{reviewMessage&&<div className="express-message" role="status">{reviewMessage}<button onClick={()=>setReviewMessage("")}>Cerrar</button></div>}{!userId?<p className="express-dashboard-empty">Ingresá a tu cuenta para ver y administrar tus solicitudes.</p>:requests.filter(r=>r.direction===dashboardTab).length===0?<p className="express-dashboard-empty">Todavía no tenés solicitudes en esta sección.</p>:<div className="express-request-list">{requests.filter(r=>r.direction===dashboardTab).map(r=><article className="express-request-card" key={r.id}><div><strong>{r.direction==="incoming"?"Pedido de un cliente":"Solicitud enviada"}</strong><span>{r.locality} · {new Date(r.created_at).toLocaleString("es-AR")}</span><p>{r.description}</p><small>Estado: <b className={"status-"+r.status}>{r.status==="pending"?"Pendiente":r.status==="accepted"?"Aceptada":r.status==="declined"?"Rechazada":r.status==="completed"?"Finalizada":"Cancelada"}</b></small></div>{r.direction==="outgoing"&&r.status==="completed"&&<button className="express-review-button" disabled={reviewBusy===r.id} onClick={()=>submitReview(r)}>{reviewBusy===r.id?"Enviando...":"★ Calificar profesional"}</button>}{r.direction==="incoming"&&r.status==="pending"&&<div className="express-request-actions"><button disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"accepted")}>Aceptar</button><button disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"declined")}>Rechazar</button></div>}{r.direction==="incoming"&&r.status==="accepted"&&<button className="express-outline" disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"completed")}>Marcar finalizado</button>}</article>)}</div>}</section>
+    <section className="express-dashboard"><div className="express-dashboard-head"><div><span className="express-kicker">TU ACTIVIDAD</span><h2>Solicitudes y trabajos</h2><p>Administrá los pedidos que recibís y los servicios que solicitaste.</p></div><button className="express-outline" onClick={toggleAvailability}>Cambiar disponibilidad</button></div><div className="express-notification-count">Notificaciones sin leer: <b>{unreadCount}</b></div><div className="express-dashboard-tabs"><button className={dashboardTab==="incoming"?"active":""} onClick={()=>setDashboardTab("incoming")}>Solicitudes recibidas ({requests.filter(r=>r.direction==="incoming").length})</button><button className={dashboardTab==="outgoing"?"active":""} onClick={()=>setDashboardTab("outgoing")}>Mis pedidos ({requests.filter(r=>r.direction==="outgoing").length})</button></div>{notice&&<div className="express-message">{notice}<button onClick={()=>setNotice("")}>Cerrar</button></div>}{reviewMessage&&<div className="express-message" role="status">{reviewMessage}<button onClick={()=>setReviewMessage("")}>Cerrar</button></div>}{!userId?<p className="express-dashboard-empty">Ingresá a tu cuenta para ver y administrar tus solicitudes.</p>:requests.filter(r=>r.direction===dashboardTab).length===0?<p className="express-dashboard-empty">Todavía no tenés solicitudes en esta sección.</p>:<div className="express-request-list">{requests.filter(r=>r.direction===dashboardTab).map(r=><article className="express-request-card" key={r.id}><div><strong>{r.direction==="incoming"?"Pedido de un cliente":"Solicitud enviada"}</strong><span>{r.locality} · {new Date(r.created_at).toLocaleString("es-AR")}</span>{r.service_address&&<p className="request-address">⌖ Domicilio: {r.service_address}</p>}<p>{r.description}</p><small>Estado: <b className={"status-"+r.status}>{r.status==="pending"?"Pendiente":r.status==="accepted"?"Aceptada":r.status==="in_progress"?"En actividad":r.status==="declined"?"Rechazada":r.status==="completed"?"Cierre reportado":"Cancelada"}</b></small>{r.started_at&&<small className="request-timestamp">Inicio: {new Date(r.started_at).toLocaleString("es-AR")}{typeof r.started_latitude==="number"&&typeof r.started_longitude==="number"?" · GPS registrado":""}</small>}{r.completed_at&&<small className="request-timestamp">Cierre: {new Date(r.completed_at).toLocaleString("es-AR")}{typeof r.completed_latitude==="number"&&typeof r.completed_longitude==="number"?" · GPS registrado":""}</small>}{r.completion_report&&<p className="request-completion-report"><b>Reporte del profesional:</b> {r.completion_report}</p>}{r.direction==="outgoing"&&r.status==="completed"&&<small className="request-confirm-state">{r.customer_confirmed_at?"✓ Confirmaste la finalización":"El profesional informó que terminó. Revisá el reporte y confirmá el servicio."}</small>}</div>{r.direction==="outgoing"&&r.status==="completed"&&!r.customer_confirmed_at&&<button className="express-review-button" disabled={requestBusy===r.id} onClick={()=>confirmService(r)}>{requestBusy===r.id?"Guardando...":"Confirmar servicio"}</button>}{r.direction==="outgoing"&&r.status==="completed"&&r.customer_confirmed_at&&<button className="express-review-button" disabled={reviewBusy===r.id} onClick={()=>submitReview(r)}>{reviewBusy===r.id?"Enviando...":"★ Calificar profesional"}</button>}{r.direction==="incoming"&&r.status==="pending"&&<div className="express-request-actions"><button disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"accepted")}>Aceptar</button><button disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"declined")}>Rechazar</button></div>}{r.direction==="incoming"&&r.status==="accepted"&&<button className="express-outline" disabled={requestBusy===r.id} onClick={()=>startService(r)}>📍 Registrar llegada e iniciar</button>}{r.direction==="incoming"&&r.status==="in_progress"&&<button className="express-outline request-close-button" disabled={requestBusy===r.id} onClick={()=>closeService(r)}>{requestBusy===r.id?"Registrando...":"✓ Reportar y cerrar servicio"}</button>}</article>)}</div>}</section>
     <LiveMap providers={filtered} customerLocation={customerLocation} onLocate={locateCustomer} locating={locating} />
     <section className="express-content" id="profesionales"><div className="express-section-heading"><div><span className="express-kicker">CONECTÁ CON QUIEN SABE</span><h2>Profesionales disponibles</h2><p>Elegí un rubro y encontrá a la persona indicada.</p></div><button className="express-publish" id="publicar" onClick={()=>userId ? setShowPublish(true) : (window.location.href="/")}>＋ Ofrecer mis servicios</button></div>
       <div className="express-categories">{categories.map(c=><button key={c} className={category===c?"selected":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>
