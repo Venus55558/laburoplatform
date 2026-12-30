@@ -232,3 +232,33 @@ before insert or update of active, plan on public.professional_services
 for each row execute function public.laburo_require_active_membership();
 
 -- El vencimiento/cancelación se aplica desde el webhook verificado de Mercado Pago.
+
+
+-- Coordenadas para el mapa de LABURO EN VIVO.
+-- La ubicación se comparte únicamente mientras el profesional activa Disponible ahora.
+alter table public.professional_services
+  add column if not exists latitude double precision,
+  add column if not exists longitude double precision,
+  add column if not exists location_updated_at timestamptz;
+
+alter table public.professional_services
+  drop constraint if exists professional_services_latitude_range,
+  add constraint professional_services_latitude_range check (latitude is null or latitude between -90 and 90),
+  drop constraint if exists professional_services_longitude_range,
+  add constraint professional_services_longitude_range check (longitude is null or longitude between -180 and 180);
+
+create index if not exists professional_services_available_location_idx
+  on public.professional_services (available_now, latitude, longitude)
+  where active = true;
+
+-- Los cambios de posición se transmiten a los mapas abiertos.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'professional_services'
+     ) then
+    alter publication supabase_realtime add table public.professional_services;
+  end if;
+end $$;
