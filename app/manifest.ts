@@ -15,8 +15,9 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "es-AR",
     categories: ["business", "productivity", "social"],
     icons: [
-      { src: "/laburo-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "/laburo-icon-maskable.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
+      { src: "/laburo-icon-192.svg", sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+      { src: "/laburo-icon-512.svg", sizes: "512x512", type: "image/svg+xml", purpose: "any" },
+      { src: "/laburo-icon-maskable.svg", sizes: "512x512", type: "image/svg+xml", purpose: "maskable" }
     ]
   };
 }
