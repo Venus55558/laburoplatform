@@ -44,12 +44,43 @@ export default function LaburoExpress() {
     setLoading(false);
   }
 
+  async function loadRequests(uid: string) {
+    if (!supabase) return;
+    const { data: ownProfile } = await supabase.from("professional_services").select("id").eq("user_id", uid).maybeSingle();
+    const [incoming, outgoing] = await Promise.all([
+      ownProfile
+        ? supabase.from("service_requests").select("*").eq("provider_id", ownProfile.id).order("created_at", { ascending: false })
+        : Promise.resolve({ data: [] as any[] }),
+      supabase.from("service_requests").select("*").eq("customer_id", uid).order("created_at", { ascending: false })
+    ]);
+    const all: ServiceRequest[] = [
+      ...((incoming.data || []) as any[]).map(r => ({ ...r, direction: "incoming" as const, otherParty: "Cliente LABURO" })),
+      ...((outgoing.data || []) as any[]).map(r => ({ ...r, direction: "outgoing" as const, otherParty: "Profesional LABURO" }))
+    ];
+    setRequests(all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
+    const { count } = await supabase.from("user_notifications").select("id", { count: "exact", head: true }).is("read_at", null);
+    setUnreadCount(count || 0);
+  }
+
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     supabase.auth.getUser().then(({ data }) => { const uid = data.user?.id ?? null; setUserId(uid); if (uid) loadRequests(uid); });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { const uid = session?.user.id ?? null; setUserId(uid); if (uid) loadRequests(uid); else setRequests([]); });
     loadProviders();
-    return () => listener.subscription.unsubscribe();
+    const channel = supabase.channel("laburo-express-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "service_requests" }, async (payload) => {
+        const { data } = await supabase.auth.getUser();
+        const uid = data.user?.id;
+        if (!uid) return;
+        if (payload.eventType === "INSERT" && (payload.new as any).customer_id !== uid) setNotice("¡Tenés una nueva solicitud de trabajo!");
+        if (payload.eventType === "UPDATE") setNotice("Una solicitud de LABURO fue actualizada.");
+        await loadRequests(uid);
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "user_notifications" }, async () => {
+        const { data } = await supabase.auth.getUser();
+        if (data.user) { setNotice("Tenés una nueva notificación en LABURO."); await loadRequests(data.user.id); }
+      }).subscribe();
+    return () => { listener.subscription.unsubscribe(); supabase.removeChannel(channel); };
   }, []);
 
   const filtered = useMemo(() => providers.filter(p =>
