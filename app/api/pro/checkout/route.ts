@@ -24,6 +24,15 @@ export async function POST(request: Request) {
     const user = await authResponse.json();
     if (!user?.id || !user?.email) return NextResponse.json({ error: "No pudimos validar tu cuenta." }, { status: 401 });
 
+    const serviceResponse = await fetch(`${supabaseUrl}/rest/v1/professional_services?select=id&user_id=eq.${encodeURIComponent(user.id)}&limit=1`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}` },
+      cache: "no-store"
+    });
+    const services = await serviceResponse.json();
+    if (!serviceResponse.ok || !Array.isArray(services) || services.length === 0) {
+      return NextResponse.json({ error: "Primero publicá tu perfil profesional gratuito en LABURO EXPRESS. Después vas a poder contratar PRO." }, { status: 400 });
+    }
+
     const mpResponse = await fetch("https://api.mercadopago.com/preapproval", {
       method: "POST",
       headers: { Authorization: `Bearer ${mpToken}`, "Content-Type": "application/json" },
