@@ -12,7 +12,7 @@ type Provider = {
   id: string; user_id: string; display_name: string; category: string;
   locality: string; description: string; available_now: boolean; plan: "basic" | "pro";
   created_at: string;
-  latitude?: number | null; longitude?: number | null;
+  latitude?: number | null; longitude?: number | null; location_updated_at?: string | null;
 };
 
 const categories = ["Todos", "Albañilería", "Plomería", "Electricidad", "Gasista", "Pintura", "Carpintería", "Techista", "Herrero", "Jardinería", "Limpieza", "Refrigeración", "Mecánica"];
@@ -50,7 +50,7 @@ export default function LaburoExpress() {
   }
 
   function distanceAndEta(provider: Provider) {
-    if (!customerLocation || typeof provider.latitude !== "number" || typeof provider.longitude !== "number") return null;
+    if (!customerLocation || typeof provider.latitude !== "number" || typeof provider.longitude !== "number" || !provider.location_updated_at || Date.now() - new Date(provider.location_updated_at).getTime() > 5 * 60 * 1000) return null;
     const rad = (n:number) => n * Math.PI / 180;
     const dLat = rad(provider.latitude - customerLocation.latitude), dLon = rad(provider.longitude - customerLocation.longitude);
     const a = Math.sin(dLat/2)**2 + Math.cos(rad(customerLocation.latitude))*Math.cos(rad(provider.latitude))*Math.sin(dLon/2)**2;
@@ -115,6 +115,22 @@ export default function LaburoExpress() {
       .subscribe();
     return () => { listener.subscription.unsubscribe(); client.removeChannel(channel); client.removeChannel(providerChannel); };
   }, []);
+
+  const ownAvailable = providers.some(p => p.user_id === userId && p.available_now);
+
+  useEffect(() => {
+    if (!supabase || !userId || !ownAvailable || !navigator.geolocation) return;
+    const client = supabase;
+    let lastSent = 0;
+    const watchId = navigator.geolocation.watchPosition(position => {
+      if (Date.now() - lastSent < 15000) return;
+      lastSent = Date.now();
+      client.from("professional_services").update({ latitude: position.coords.latitude, longitude: position.coords.longitude, location_updated_at: new Date().toISOString() }).eq("user_id", userId).then(({ error }) => {
+        if (error) setNotice("No pudimos actualizar tu posición GPS. Revisá la configuración de LABURO.");
+      });
+    }, () => setNotice("Se perdió el permiso GPS. Tu ubicación puede dejar de actualizarse."), { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [userId, ownAvailable]);
 
   const filtered = useMemo(() => providers.filter(p =>
     (category === "Todos" || p.category === category) &&
