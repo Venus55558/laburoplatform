@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase/client";
+import "./express.css";
+
+type Provider = {
+  id: string; user_id: string; display_name: string; category: string;
+  locality: string; description: string; available_now: boolean; plan: "basic" | "pro";
+  created_at: string;
+};
+
+const categories = ["Todos", "Albañilería", "Plomería", "Electricidad", "Gasista", "Pintura", "Carpintería", "Techista", "Herrero", "Jardinería", "Limpieza", "Refrigeración", "Mecánica"];
+const emptyForm = { display_name: "", category: "Plomería", locality: "", description: "", available_now: true };
+
+export default function LaburoExpress() {
+  const [providers, setProviders] = useState<Provider[]>([]);
+  const [category, setCategory] = useState("Todos");
+  const [locality, setLocality] = useState("");
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [showPublish, setShowPublish] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [requesting, setRequesting] = useState<string | null>(null);
+
+  async function loadProviders() {
+    if (!supabase) { setLoading(false); setMessage("La conexión con la base de datos todavía no está configurada."); return; }
+    setLoading(true);
+    const { data, error } = await supabase.from("professional_services").select("*").eq("active", true).order("available_now", { ascending: false }).order("created_at", { ascending: false });
+    if (error) setMessage("No pudimos cargar los profesionales. Verificá que esté instalada la actualización de LABURO EXPRESS en Supabase.");
+    else setProviders((data || []) as Provider[]);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    if (!supabase) { setLoading(false); return; }
+    supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
+    loadProviders();
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  const filtered = useMemo(() => providers.filter(p =>
+    (category === "Todos" || p.category === category) &&
+    (!locality.trim() || p.locality.toLocaleLowerCase("es-AR").includes(locality.trim().toLocaleLowerCase("es-AR"))) &&
+    (!availableOnly || p.available_now)
+  ), [providers, category, locality, availableOnly]);
+
+  async function publishService(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase || !userId) { setMessage("Ingresá a tu cuenta desde la página principal para publicar tu perfil."); return; }
+    setSaving(true); setMessage("");
+    const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
+    const { error } = await supabase.from("professional_services").upsert({
+      user_id: userId, display_name: form.display_name.trim() || profile?.display_name || "Profesional LABURO",
+      category: form.category, locality: form.locality.trim(), description: form.description.trim(),
+      available_now: form.available_now, active: true
+    }, { onConflict: "user_id" });
+    if (error) setMessage("No se pudo publicar: " + error.message);
+    else { setMessage("¡Tu perfil profesional ya está publicado!"); setShowPublish(false); await loadProviders(); }
+    setSaving(false);
+  }
+
+  async function requestService(provider: Provider) {
+    if (!supabase || !userId) { setMessage("Para solicitar un servicio, primero ingresá o creá tu cuenta desde LABURO."); return; }
+    const description = window.prompt("Contale al profesional qué trabajo necesitás y cuándo:");
+    if (!description?.trim()) return;
+    setRequesting(provider.id); setMessage("");
+    const { error } = await supabase.from("service_requests").insert({
+      customer_id: userId, provider_id: provider.id, description: description.trim(), locality: locality.trim() || provider.locality, status: "pending"
+    });
+    if (error) setMessage("No se pudo enviar la solicitud: " + error.message);
+    else setMessage("Solicitud enviada. El profesional podrá revisar tu pedido desde su cuenta.");
+    setRequesting(null);
+  }
+
+  async function toggleAvailability() {
+    if (!supabase || !userId) { setMessage("Ingresá a tu cuenta para administrar tu disponibilidad."); return; }
+    const own = providers.find(p => p.user_id === userId);
+    if (!own) { setShowPublish(true); return; }
+    const { error } = await supabase.from("professional_services").update({ available_now: !own.available_now }).eq("user_id", userId);
+    if (error) setMessage("No pudimos actualizar tu disponibilidad.");
+    else await loadProviders();
+  }
+
+  return <main className="express-shell">
+    <header className="express-nav"><Link href="/" className="express-brand"><span>L</span> LABURO<span className="brand-point">.</span></Link><div className="express-nav-links"><Link href="/">Inicio LABURO</Link><a href="#profesionales">Profesionales</a><a href="#publicar">Sumarme</a></div><button className="express-outline" onClick={() => userId ? setShowPublish(true) : (window.location.href = "/")}>{userId ? "Mi perfil profesional" : "Ingresar / Registrarme"}</button></header>
+    <section className="express-hero"><div className="express-hero-copy"><span className="express-eyebrow"><i/> SERVICIOS CERCA TUYO</span><h1>¿Qué necesitás<br/><em>resolver hoy?</em></h1><p>Encontrá profesionales de tu zona, consultá quién está disponible y enviá tu solicitud sin pagar por buscar.</p><div className="express-hero-pills"><span>✓ Búsqueda gratuita</span><span>✓ Contacto directo</span><span>✓ Zona Oeste</span></div></div><div className="express-hero-art"><div className="express-ring"><div className="express-home-icon">⌂</div></div><div className="express-float express-float-a">🛠️ <b>Oficios y servicios</b></div><div className="express-float express-float-b">📍 <b>Profesionales cerca</b></div></div></section>
+    <section className="express-search"><label><span>⌕</span><input value={locality} onChange={e=>setLocality(e.target.value)} placeholder="Tu localidad: Morón, Merlo, Laferrere..." /></label><button onClick={()=>document.getElementById("profesionales")?.scrollIntoView({behavior:"smooth"})}>Buscar profesionales →</button></section>
+    <section className="express-content" id="profesionales"><div className="express-section-heading"><div><span className="express-kicker">CONECTÁ CON QUIEN SABE</span><h2>Profesionales disponibles</h2><p>Elegí un rubro y encontrá a la persona indicada.</p></div><button className="express-publish" id="publicar" onClick={()=>userId ? setShowPublish(true) : (window.location.href="/")}>＋ Ofrecer mis servicios</button></div>
+      <div className="express-categories">{categories.map(c=><button key={c} className={category===c?"selected":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+      <label className="express-available-filter"><input type="checkbox" checked={availableOnly} onChange={e=>setAvailableOnly(e.target.checked)}/> Mostrar solamente disponibles ahora <span className="live-dot"/></label>
+      {message && <div className="express-message" role="status">{message}</div>}
+      {loading ? <div className="express-empty">Buscando profesionales...</div> : filtered.length===0 ? <div className="express-empty"><div>⌕</div><h3>Todavía no hay profesionales publicados con estos filtros.</h3><p>Estamos preparando la red inicial de LABURO. Podés ser uno de los primeros en registrarte.</p><button onClick={()=>setShowPublish(true)}>Publicar mi perfil profesional</button></div> :
+      <div className="express-grid">{filtered.map(p=><article className="professional-card" key={p.id}><div className="professional-top"><div className="professional-avatar">{p.display_name.slice(0,1).toUpperCase()}</div><div className="professional-name"><strong>{p.display_name}</strong><span>{p.category}</span></div>{p.plan==="pro"&&<span className="pro-tag">PRO</span>}</div><div className="professional-location">⌖ {p.locality}, Buenos Aires</div><p>{p.description || "Profesional independiente registrado en LABURO."}</p><div className="professional-status">{p.available_now?<><i className="live-dot"/> Disponible ahora</>:<><i className="offline-dot"/> No disponible ahora</>}</div><button className="professional-contact" disabled={requesting===p.id || p.user_id===userId} onClick={()=>requestService(p)}>{p.user_id===userId?"Este es tu perfil":requesting===p.id?"Enviando...":"Solicitar servicio →"}</button></article>)}</div>}
+    </section>
+    <section className="express-join"><div><span className="express-kicker">¿TRABAJÁS POR TU CUENTA?</span><h2>Que te encuentren cuando te necesitan.</h2><p>Creá tu perfil gratuito, indicá tus oficios y activá tu disponibilidad para recibir solicitudes.</p></div><button onClick={()=>setShowPublish(true)}>Sumarme a LABURO →</button></section>
+    <footer className="express-footer"><Link href="/">LABURO.</Link><span>La plataforma que conecta trabajo y oportunidades · Argentina</span></footer>
+    {showPublish&&<div className="express-modal-backdrop" onClick={()=>setShowPublish(false)}><form className="express-modal" onSubmit={publishService} onClick={e=>e.stopPropagation()}><button type="button" className="express-modal-close" onClick={()=>setShowPublish(false)}>×</button><span className="express-kicker">TU PERFIL EN LABURO</span><h2>Ofrecé tus servicios</h2><p>Completá tus datos para aparecer en las búsquedas.</p><label>Nombre o nombre comercial<input required value={form.display_name} onChange={e=>setForm({...form,display_name:e.target.value})} placeholder="Ej.: Juan Pérez"/></label><label>Rubro principal<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories.filter(c=>c!=="Todos").map(c=><option key={c}>{c}</option>)}</select></label><label>Localidad<input required value={form.locality} onChange={e=>setForm({...form,locality:e.target.value})} placeholder="Ej.: Isidro Casanova"/></label><label>Descripción de tus servicios<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Experiencia, trabajos que realizás y horarios..." rows={3}/></label><label className="express-check"><input type="checkbox" checked={form.available_now} onChange={e=>setForm({...form,available_now:e.target.checked})}/> Estoy disponible para recibir trabajos ahora</label><button className="express-submit" disabled={saving}>{saving?"Publicando...":"Publicar perfil gratuito"}</button>{!userId&&<small>Para publicar, primero necesitás iniciar sesión en la página principal de LABURO.</small>}</form></div>}
+  </main>;
+}
