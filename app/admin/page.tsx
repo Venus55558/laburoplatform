@@ -9,7 +9,8 @@ type Complaint = { id:string; user_id:string; topic:string; subject:string; deta
 const labels:Record<Complaint["status"],string> = { received:"Recibida", in_review:"En revisión", answered:"Respondida", closed:"Cerrada" };
 export default function LaburoAdmin() {
  const [complaints,setComplaints]=useState<Complaint[]>([]); const [filter,setFilter]=useState("all"); const [search,setSearch]=useState(""); const [selected,setSelected]=useState<string|null>(null);
- const [chatReports,setChatReports]=useState<ChatReport[]>([]); const [chatMessages,setChatMessages]=useState<ChatMessage[]>([]); const [selectedChatReport,setSelectedChatReport]=useState<string|null>(null); const [chatLoading,setChatLoading]=useState(false);\n const [loading,setLoading]=useState(true); const [busy,setBusy]=useState<string|null>(null); const [message,setMessage]=useState(""); const [email,setEmail]=useState<string|null>(null);
+ const [chatReports,setChatReports]=useState<ChatReport[]>([]); const [chatMessages,setChatMessages]=useState<ChatMessage[]>([]); const [selectedChatReport,setSelectedChatReport]=useState<string|null>(null); const [chatLoading,setChatLoading]=useState(false);
+ const [loading,setLoading]=useState(true); const [busy,setBusy]=useState<string|null>(null); const [message,setMessage]=useState(""); const [email,setEmail]=useState<string|null>(null);
  const load=useCallback(async()=>{
   if(!supabase){setMessage("La conexión con Supabase no está configurada.");setLoading(false);return;}
   const {data}=await supabase.auth.getSession(); const token=data.session?.access_token;
