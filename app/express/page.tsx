@@ -32,7 +32,6 @@ export default function LaburoExpress() {
   const [requestBusy, setRequestBusy] = useState<string | null>(null);
   const [dashboardTab, setDashboardTab] = useState<"incoming" | "outgoing">("incoming");
   const [notice, setNotice] = useState("");
-  const [proRequested, setProRequested] = useState(false);
   const [proCheckoutBusy, setProCheckoutBusy] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -100,13 +99,6 @@ export default function LaburoExpress() {
       else window.location.assign(result.checkoutUrl);
     } catch { setNotice("No pudimos conectar con Mercado Pago. Intentá nuevamente."); }
     setProCheckoutBusy(false);
-  }
-
-  async function requestProMembership() {
-    if (!supabase || !userId) { setNotice("Ingresá a tu cuenta para solicitar LABURO PRO."); return; }
-    const { error } = await supabase.from("pro_membership_requests").upsert({ user_id: userId, status: "interested" }, { onConflict: "user_id" });
-    if (error) setNotice("No pudimos registrar tu interés: " + error.message);
-    else { setProRequested(true); setNotice("¡Registramos tu interés en LABURO PRO! La membresía todavía no genera ningún cobro."); }
   }
 
   async function updateRequestStatus(requestId: string, status: "accepted" | "declined" | "completed") {
