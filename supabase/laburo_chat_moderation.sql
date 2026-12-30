@@ -74,10 +74,7 @@ create policy "Participants can view their conversations"
 drop policy if exists "Users can view own conversation participation" on public.conversation_participants;
 create policy "Users can view own conversation participation"
   on public.conversation_participants for select to authenticated
-  using (user_id = auth.uid() or exists (
-    select 1 from public.conversation_participants p
-    where p.conversation_id = conversation_id and p.user_id = auth.uid()
-  ));
+  using (user_id = auth.uid());
 
 drop policy if exists "Participants can read messages" on public.chat_messages;
 create policy "Participants can read messages"
