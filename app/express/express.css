@@ -116,3 +116,22 @@
 .professional-gps-live{color:#679800!important}
 .professional-gps-live i{background:#a8ed00!important;box-shadow:0 0 0 4px #a8ed0030!important}
 @keyframes map-marker-pulse{0%,100%{filter:drop-shadow(0 0 0 #b7ff0000)}50%{filter:drop-shadow(0 0 8px #b7ff00bb)}}
+
+
+/* Animaciones de LABURO EXPRESS */
+@keyframes express-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes express-orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes express-breathe{0%,100%{box-shadow:0 0 0 0 #b7ff0020}50%{box-shadow:0 0 0 12px #b7ff0000}}
+.express-hero-copy{animation:express-rise .7s both}
+.express-ring{animation:express-orbit 38s linear infinite}
+.express-home-icon{animation:express-float 5s ease-in-out infinite}
+.express-float-a{animation:express-float 5.5s ease-in-out infinite}
+.express-float-b{animation:express-float 6s ease-in-out -2s infinite}
+.professional-card{animation:express-rise .55s both;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.professional-card:hover{transform:translateY(-6px);box-shadow:0 18px 38px #050a081c;border-color:#b7ff00}
+.express-plan-card{transition:transform .25s ease,box-shadow .25s ease}
+.express-plan-card:hover{transform:translateY(-5px);box-shadow:0 18px 36px #050a0820}
+.express-submit,.express-publish,.professional-contact,.express-search>button,.express-plan-card button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+.express-submit:hover,.express-publish:hover,.professional-contact:hover,.express-search>button:hover,.express-plan-card button:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 8px 20px #b7ff0030}
+.express-eyebrow i,.professional-gps-live i,.laburo-map-legend-online{animation:express-breathe 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.express-ring,.express-home-icon,.express-float-a,.express-float-b,.professional-card{animation:none!important}.professional-card,.express-plan-card{transition:none!important}}
