@@ -1,0 +1,7 @@
+# LABURO PRO / Mercado Pago (configurar en Vercel > Settings > Environment Variables)
+MERCADOPAGO_ACCESS_TOKEN=
+MERCADOPAGO_WEBHOOK_SECRET=
+LABURO_PRO_MONTHLY_PRICE_ARS=
+NEXT_PUBLIC_SITE_URL=https://laburoplatform.vercel.app
+SUPABASE_SERVICE_ROLE_KEY=
+# NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY ya deben estar configuradas.
