@@ -162,3 +162,21 @@ begin
     ) then alter publication supabase_realtime add table public.user_notifications; end if;
   end if;
 end $$;
+
+
+-- Mercado Pago recurring PRO membership records. Only the server webhook writes
+-- verified subscription states using the Supabase service-role key.
+create table if not exists public.pro_memberships (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  mercadopago_preapproval_id text not null unique,
+  status text not null default 'pending',
+  next_payment_date timestamptz,
+  updated_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+alter table public.pro_memberships enable row level security;
+drop policy if exists "Users view own PRO membership" on public.pro_memberships;
+create policy "Users view own PRO membership" on public.pro_memberships
+for select to authenticated using ((select auth.uid()) = user_id);
+grant select on public.pro_memberships to authenticated;
