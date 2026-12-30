@@ -10,7 +10,7 @@ a{color:inherit;text-decoration:none}
 .app-shell{max-width:1440px;margin:0 auto;background:#fff;min-height:100vh;overflow:hidden}
 .topbar{height:82px;padding:0 clamp(22px,7vw,104px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf1f6;background:#fff}
 .brand{display:flex;align-items:center;gap:10px;font-family:Manrope,sans-serif;font-weight:800;font-size:23px;letter-spacing:-1px;color:var(--navy)}
-.brand-mark{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#080b0a;padding:3px;color:#f4f7f5;box-shadow:0 6px 14px #080b0a22}.brand-mark path:nth-of-type(2){stroke:#f4f7f5}.hero-brand-mark{width:78px;height:78px;color:#f4f7f5;display:block;filter:drop-shadow(0 5px 12px #0005)}
+.brand-mark{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#080b0a;padding:3px;color:#f4f7f5;box-shadow:0 6px 14px #080b0a22}.hero-brand-mark{width:78px;height:78px;color:#f4f7f5;display:block;filter:drop-shadow(0 5px 12px #0005)}
 .brand-dot{color:var(--blue)}
 .top-links{display:flex;align-items:center;gap:38px;color:#68798d;font-size:14px;font-weight:600}
 .top-links a{padding:31px 0;position:relative}.top-links a.active{color:var(--blue)}.top-links a.active:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:4px;background:var(--blue)}
