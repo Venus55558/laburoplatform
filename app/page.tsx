@@ -218,7 +218,7 @@ export default function Home() {
           <p className="auth-switch">{authMode === "login" ? "¿Todavía no tenés cuenta?" : "¿Ya tenés cuenta?"} <button onClick={() => { setAuthMode(authMode === "login" ? "register" : "login"); setAuthMessage(""); }}>{authMode === "login" ? "Registrate" : "Ingresá"}</button></p>
         </>}{!supabase && <p className="auth-message">La conexión con Supabase aún no está configurada.</p>}</section></div>}
 
-      <footer className="footer"><a className="brand" href="#"><span className="brand-mark">L</span><span>LABURO<span className="brand-dot">.</span></span></a><span>Donde el trabajo encuentra oportunidades.</span><span>© 2026 LABURO · Proyecto en desarrollo</span></footer>
+      <footer className="footer"><a className="brand" href="#"><span className="brand-mark">L</span><span>LABURO<span className="brand-dot">.</span></span></a><span>Donde el trabajo encuentra oportunidades.</span><span>© 2026 LABURO · Proyecto en desarrollo</span><span className="footer-credit">Desarrollada por <a href="https://brightforge-digital-agency.vercel.app/" target="_blank" rel="noopener noreferrer">BrightForge</a></span></footer>
       <div className="prototype-banner">VERSIÓN DE DESARROLLO · Las publicaciones visibles son ejemplos y todavía no son oportunidades reales.</div>
     </main>
   );
