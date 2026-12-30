@@ -54,7 +54,7 @@ export default function LiveMap({ providers, customerLocation, onLocate, locatin
       }
       if (cancelled || !element.current || !window.L || map.current) return;
       const L = window.L;
-      map.current = L.map(element.current, { zoomControl: true, scrollWheelZoom: false }).setView([-34.67, -58.56], 11);
+      map.current = L.map(element.current, { zoomControl: true, scrollWheelZoom: false }).setView([-38.4161, -63.6167], 4);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map.current);
