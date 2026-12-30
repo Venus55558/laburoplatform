@@ -199,3 +199,62 @@ body{background:#f4f6f4;color:#151b18}
 .footer{background:#080b0a!important;color:#bfc8c4!important;border-top:1px solid #aab4b044}
 .prototype-banner{background:#151b18!important;color:#b7ff00!important;border-top:1px solid #b7ff0055}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a8ed00!important;outline-offset:3px}
+
+
+
+/* SISTEMA DE MARCA GLOBAL: aplicado a todas las vistas y componentes */
+:root{
+  color-scheme:light;
+  --laburo-bg:#f3f5f3;
+  --laburo-surface:#ffffff;
+  --laburo-ink:#111715;
+  --laburo-muted:#68736e;
+  --laburo-border:#d0d7d3;
+  --laburo-black:#090c0a;
+  --laburo-neon:#b7ff00;
+  --laburo-neon-dark:#83bd00;
+  --laburo-silver:#c7ced0;
+}
+::selection{background:#b7ff00;color:#090c0a}
+html{scrollbar-color:#a6e900 #e7ebe8}
+body{background:var(--laburo-bg)}
+button,[role="button"],input[type="submit"]{accent-color:var(--laburo-neon)}
+button:not(:disabled):active,[role="button"]:active{transform:translateY(1px)}
+input,select,textarea{accent-color:var(--laburo-neon)}
+input:focus,select:focus,textarea:focus{border-color:#9cdd00!important;box-shadow:0 0 0 3px #b7ff0028!important;outline:none}
+a{ text-decoration-color:#a8e900 }
+hr{border-color:#c7ced0}
+.brand,.footer .brand{color:#f4f7f5!important}
+.brand-mark{border:1px solid #d4e8a1}
+.brand-dot{color:#b7ff00!important}
+/* Botones de acción principales y llamadas a registrarse */
+button[class*="primary"],button[class*="submit"],button[class*="cta"],a[class*="primary"],a[class*="cta"],
+button[class*="publish"],button[class*="create"],button[class*="register"],button[class*="contact"]{
+  border-color:transparent!important;
+  background:linear-gradient(110deg,#b7ff00,#91d900)!important;
+  color:#10150a!important;
+  box-shadow:0 5px 16px #8fdb0025;
+}
+button[class*="secondary"],a[class*="secondary"]{border-color:#aeb8b4!important;color:#202825!important}
+button:disabled{filter:saturate(.45)}
+/* Componentes de cuenta, formularios y ventanas */
+.auth-modal,.profile-form,.auth-overlay .auth-modal{border-color:#aeb8b4}
+.auth-modal h2{color:#111715}
+.auth-label{color:#38433d}
+.auth-input{border-color:#c7ced0}
+.auth-close{background:#edf1ee!important;color:#202825!important}
+.profile-logout{color:#64716a!important;border-color:#c7ced0!important}
+/* Navegación, filtros y etiquetas */
+.nav a[aria-current="page"],.active,.selected{border-color:#a8e900}
+.kind-tag,.section-kicker{letter-spacing:.7px}
+.save-button.saved{color:#8ac900!important}
+.empty-state{border-color:#c7ced0}
+.demo-note{color:#737e78}
+/* Estados de disponibilidad y señales */
+.status-online,.available,.success,.text-success{color:#679900}
+.status-online::before,.available::before{background:#a8ed00}
+/* Plata como detalle de estructura y profundidad */
+header,.site-header,.topbar,.navbar{border-color:#c7ced0}
+.card,.panel,.modal,.dropdown-menu{border-color:#c7ced0}
+:focus-visible{outline:2px solid #a8ed00;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
