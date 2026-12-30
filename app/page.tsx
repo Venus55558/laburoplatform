@@ -126,7 +126,7 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark">L</span><span>LABURO<span className="brand-dot">.</span></span></a>
-        <nav className="top-links"><a className="active" href="#feed">Explorar</a><a href="#rubros">Rubros</a><a href="#feed">Oportunidades</a><a href="#conoce-laburo">Conocé LABURO</a></nav>
+        <nav className="top-links"><a className="active" href="#feed">Explorar</a><a href="/express">LABURO EXPRESS</a><a href="#rubros">Rubros</a><a href="#feed">Oportunidades</a><a href="#conoce-laburo">Conocé LABURO</a></nav>
         <div className="top-actions"><button className="publish-top" onClick={() => openAuth("register")}>＋ Publicar</button><button className="login-button" onClick={() => openAuth("login")}>{userEmail ? "Mi cuenta" : "Ingresar"}</button></div>
       </header>
 
