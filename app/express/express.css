@@ -83,3 +83,36 @@
 @keyframes express-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes map-marker-pulse{0%,100%{filter:drop-shadow(0 0 0 #20b77a00)}50%{filter:drop-shadow(0 0 7px #20b77a99)}}
 @media(prefers-reduced-motion:reduce){.express-hero-art,.laburo-map-worker,.laburo-map-customer{animation:none}}
+
+
+
+/* IDENTIDAD LABURO EXPRESS: negro + verde neón + plata */
+.express-hero{background:radial-gradient(circle at 78% 40%,#b7ff002b 0,transparent 28%),linear-gradient(115deg,#070a09 0%,#111816 65%,#202827 100%)!important;border-bottom:1px solid #b7ff0050}
+.express-hero:before{border-color:#b7ff0020}
+.express-hero h1,.express-hero h2,.express-hero p{color:#f4f7f5}
+.express-hero strong,.express-hero em,.express-hero .express-kicker{color:#b7ff00!important}
+.express-home-icon{background:linear-gradient(145deg,#d2ff62,#8fdb00)!important;color:#10150a!important}
+.express-ring{border-color:#c7ced055!important}
+.express-float{background:#171e1b!important;border:1px solid #aab4a466!important;color:#f4f7f5!important}
+.express-dashboard,.express-request-card,.professional-card,.express-plan-card{border-color:#c7ced088!important}
+.professional-card-pro{border-color:#b7ff00!important;background:linear-gradient(150deg,#fff,#f6fbe9)!important}
+.pro-tag,.express-plan-ribbon{background:#b7ff00!important;color:#10150a!important}
+.express-plans{background:linear-gradient(145deg,#111715,#202825)!important;border:1px solid #9ca8a455!important}
+.express-plans-heading h2,.express-plans-heading p,.express-plans-foot{color:#eef2ef!important}
+.express-plan-card{background:#f8faf8!important;border-color:#aeb8b4!important}
+.express-plan-featured{border:2px solid #a8ed00!important}
+.express-plan-label,.express-plan-featured .express-plan-label{color:#679800!important}
+.express-plan-card button,.laburo-live-map-heading button{background:linear-gradient(110deg,#b7ff00,#8fdb00)!important;color:#10150a!important}
+.professional-contact{background:linear-gradient(100deg,#a8ed00,#c7ced0)!important;color:#10150a!important}
+.express-join{background:linear-gradient(130deg,#111715,#252e2a)!important;border:1px solid #9ca8a455!important}
+.express-join h2,.express-join p,.express-join small{color:#f4f7f5!important}
+.express-join .express-kicker,.express-join strong{color:#b7ff00!important}
+.laburo-live-map-heading h2{color:#151b18}
+.laburo-live-map-frame{border:4px solid #c7ced0!important;box-shadow:0 16px 38px #080b0a1f!important}
+.laburo-map-worker{background:#8fdb00!important;color:#10150a!important;box-shadow:0 0 0 5px #b7ff0030,0 5px 14px #10150a55!important}
+.laburo-map-customer{background:#111715!important;border:2px solid #b7ff00!important;color:#b7ff00!important}
+.laburo-map-legend{border:1px solid #aeb8b4!important}
+.laburo-map-legend-online{background:#a8ed00!important}
+.professional-gps-live{color:#679800!important}
+.professional-gps-live i{background:#a8ed00!important;box-shadow:0 0 0 4px #a8ed0030!important}
+@keyframes map-marker-pulse{0%,100%{filter:drop-shadow(0 0 0 #b7ff0000)}50%{filter:drop-shadow(0 0 8px #b7ff00bb)}}
