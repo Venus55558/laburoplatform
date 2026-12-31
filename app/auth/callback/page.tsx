@@ -40,7 +40,8 @@ export default function AuthCallbackPage() {
 
         if (!active) return;
         setMessage("¡Correo confirmado! Ya podés entrar a LABURO.");
-        window.setTimeout(() => router.replace("/"), 1200);
+        const next = url.searchParams.get("next");
+        window.setTimeout(() => router.replace(next === "/auth/reset-password" ? next : "/"), 1200);
       } catch (error) {
         if (!active) return;
         setMessage(error instanceof Error ? error.message : "No pudimos confirmar el correo. Solicitá un nuevo enlace.");
