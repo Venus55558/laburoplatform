@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type MapProvider = {
   id: string;
@@ -28,6 +28,7 @@ export default function LiveMap({ providers, customerLocation, onLocate, locatin
   const element = useRef<HTMLDivElement | null>(null);
   const map = useRef<any>(null);
   const markers = useRef<any[]>([]);
+  const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,6 +60,7 @@ export default function LiveMap({ providers, customerLocation, onLocate, locatin
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19, subdomains: "abc", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map.current);
+      setMapReady(true);
     };
     load().catch(() => { if (element.current) element.current.dataset.mapError = "true"; });
     return () => { cancelled = true; if (map.current) { map.current.remove(); map.current = null; } };
@@ -91,7 +93,7 @@ export default function LiveMap({ providers, customerLocation, onLocate, locatin
     if (points.length === 1) map.current.setView(points[0], 14);
     else if (points.length > 1) map.current.fitBounds(L.latLngBounds(points).pad(0.18), { maxZoom: 14 });
     else if (customerLocation) map.current.setView([customerLocation.latitude, customerLocation.longitude], 14);
-  }, [providers, customerLocation]);
+  }, [providers, customerLocation, mapReady]);
 
   return <section className="laburo-live-map-section" id="mapa-en-vivo">
     <div className="laburo-live-map-heading">
