@@ -54,9 +54,10 @@ export default function LiveMap({ providers, customerLocation, onLocate, locatin
       }
       if (cancelled || !element.current || !window.L || map.current) return;
       const L = window.L;
-      map.current = L.map(element.current, { zoomControl: true, scrollWheelZoom: false }).setView([-38.4161, -63.6167], 4);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      map.current = L.map(element.current, { zoomControl: false, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, dragging: true, zoomSnap: 0.5 }).setView([-38.4161, -63.6167], 4);
+      L.control.zoom({ position: "bottomright" }).addTo(map.current);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        maxZoom: 20, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
       }).addTo(map.current);
     };
     load().catch(() => { if (element.current) element.current.dataset.mapError = "true"; });
@@ -94,12 +95,12 @@ export default function LiveMap({ providers, customerLocation, onLocate, locatin
 
   return <section className="laburo-live-map-section" id="mapa-en-vivo">
     <div className="laburo-live-map-heading">
-      <div><span className="express-kicker">LABURO EN VIVO</span><h2>Profesionales cerca tuyo</h2><p>Ubicaciones compartidas por profesionales que activaron su disponibilidad.</p></div>
+      <div><span className="express-kicker">LABURO EN VIVO · CONEXIÓN INSTANTÁNEA</span><h2>Encontrá especialistas cerca tuyo</h2><p>Explorá el mapa y descubrí quién está disponible ahora en tu zona.</p></div>
       <button type="button" onClick={onLocate} disabled={locating}>{locating ? "Buscando..." : "◎ Usar mi ubicación"}</button>
     </div>
     <div className="laburo-live-map-frame"><div ref={element} className="laburo-live-map" data-map-error="false" />
       <div className="laburo-map-legend"><span><i className="laburo-map-legend-client"/> Tu ubicación</span><span><i className="laburo-map-legend-online"/> Disponible</span><span><i className="laburo-map-legend-offline"/> Sin disponibilidad</span></div>
     </div>
-    <p className="laburo-map-privacy">La ubicación exacta solo se comparte cuando el profesional activa «Disponible ahora». El cliente debe autorizar el acceso a su ubicación para calcular distancias.</p>
+    <p className="laburo-map-privacy">Los marcadores muestran profesionales con ubicación reciente que activaron su disponibilidad. La ubicación exacta se comparte solo con los permisos correspondientes.</p>
   </section>;
 }
