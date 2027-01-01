@@ -56,8 +56,8 @@ export default function LiveMap({ providers, customerLocation, onLocate, locatin
       const L = window.L;
       map.current = L.map(element.current, { zoomControl: false, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, dragging: true, zoomSnap: 0.5 }).setView([-38.4161, -63.6167], 4);
       L.control.zoom({ position: "bottomright" }).addTo(map.current);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        maxZoom: 20, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, subdomains: "abc", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map.current);
     };
     load().catch(() => { if (element.current) element.current.dataset.mapError = "true"; });
