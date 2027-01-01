@@ -263,3 +263,43 @@
 .laburo-live-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.72) brightness(.82) contrast(1.04)}
 .laburo-map-privacy{color:#c7ced0!important}
 @media(max-width:650px){.laburo-live-map-section{padding:17px!important;margin-left:0!important;margin-right:0!important}.laburo-live-map-heading{display:flex!important;flex-direction:column;align-items:stretch!important}.laburo-live-map-heading button{align-self:flex-start}.laburo-live-map{height:390px}}
+
+ 
+/* LABURO · accesibilidad en EXPRESS y sus paneles, sin alterar la estética. */
+.express-shell { line-height: 1.55; }
+.express-nav button, .express-outline, .express-search > button,
+.express-publish, .express-join button, .professional-contact,
+.express-empty button, .express-modal button, .express-dashboard button,
+.express-pro > button, .express-plan-card button, .laburo-live-map-heading button {
+  min-height: 48px;
+  font-size: max(14px, 1em);
+}
+.express-search input, .express-modal input:not([type="checkbox"]),
+.express-modal select, .express-modal textarea {
+  min-height: 50px;
+  font-size: 16px;
+}
+.express-modal > label { font-size: 14px; line-height: 1.5; }
+.express-section-heading p, .express-join p,
+.professional-card > p, .professional-location, .professional-status,
+.express-request-card span, .express-request-card p,
+.express-plan-card ul, .express-plans-heading p,
+.laburo-live-map-heading p {
+  font-size: max(14px, 1em);
+  line-height: 1.55;
+}
+.professional-name strong { font-size: max(16px, 1em); }
+.express-request-actions button { min-height: 48px; font-size: 14px; }
+.express-dashboard-tabs button { min-height: 48px; font-size: 14px; }
+.express-modal-close { min-width: 48px; min-height: 48px; }
+.express-shell button:focus-visible, .express-shell a:focus-visible,
+.express-shell input:focus-visible, .express-shell select:focus-visible,
+.express-shell textarea:focus-visible {
+  outline: 3px solid #8de45d;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .express-content { padding-left: 20px; padding-right: 20px; }
+  .express-modal { padding: 28px 22px; }
+  .express-plan-card { padding: 24px 20px; }
+}
