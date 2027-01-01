@@ -250,3 +250,6 @@
 @keyframes laburo-radar-pulse{0%{transform:scale(.7);opacity:.85}100%{transform:scale(1.65);opacity:0}}
 @media(max-width:650px){.laburo-live-map-section{padding:0 14px;margin-top:30px}.laburo-live-map-heading{align-items:flex-start;gap:10px}.laburo-live-map-heading h2{font-size:24px}.laburo-live-map{height:400px}.laburo-map-legend{left:9px;bottom:9px;gap:8px;padding:9px 10px!important;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.laburo-map-worker:after{animation:none}}
+
+/* Keep the official LABURO symbol in the Express header. */
+.express-brand{display:inline-flex;align-items:center;gap:8px}.express-brand-mark{width:34px;height:34px;flex:0 0 34px;padding:2px;color:#f4f7f5;background:#080b0a;border-radius:10px;box-shadow:0 6px 14px #080b0a22}
