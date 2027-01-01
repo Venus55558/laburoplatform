@@ -1,23 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import BrandMark from "@/components/BrandMark";
 
 type Profile = { id: string; display_name: string; account_type: "worker" | "professional" | "company" | "contractor"; bio: string; province: string; locality: string; avatar_url: string | null; };
 
-type Listing = {
-  id: number; title: string; company: string; location: string;
-  category: string; kind: "Empleo" | "Servicio" | "Contrato";
-  detail: string; initials: string; color: string; time: string;
-};
-
-const listings: Listing[] = [
-  { id: 1, title: "Buscamos albañiles para obra", company: "Constructora del Oeste", location: "Morón", category: "Construcción", kind: "Empleo", detail: "Incorporación para proyecto. Condiciones y remuneración a conversar.", initials: "CO", color: "blue", time: "Hace 2 h" },
-  { id: 2, title: "Instalaciones eléctricas domiciliarias", company: "Servicio profesional", location: "Merlo", category: "Electricidad", kind: "Servicio", detail: "Instalaciones, reparaciones y mantenimiento para hogares y comercios.", initials: "SP", color: "cyan", time: "Hace 4 h" },
-  { id: 3, title: "Contratista busca equipo de plomería", company: "Grupo de obras", location: "Ramos Mejía", category: "Plomería", kind: "Contrato", detail: "Equipo con experiencia para incorporarse a trabajos por proyecto.", initials: "GO", color: "purple", time: "Ayer" },
-  { id: 4, title: "Se busca pintor para departamento", company: "Cliente particular", location: "Ituzaingó", category: "Pintura", kind: "Empleo", detail: "Trabajo puntual. Alcance, fecha y presupuesto a conversar.", initials: "CP", color: "orange", time: "Ayer" },
-];
 const categories = [
   { name: "Construcción", icon: "▥", color: "cat-blue" },
   { name: "Electricidad", icon: "ϟ", color: "cat-yellow" },
@@ -28,10 +16,6 @@ const categories = [
 ];
 
 export default function Home() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("Todos");
-  const [kind, setKind] = useState("Todos");
-  const [saved, setSaved] = useState<number[]>([]);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authName, setAuthName] = useState("");
@@ -111,14 +95,6 @@ export default function Home() {
     }
   }
 
-  const visibleListings = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase("es-AR");
-    return listings.filter((item) => {
-      const matchesQuery = !normalized || [item.title, item.company, item.location, item.category].some((v) => v.toLocaleLowerCase("es-AR").includes(normalized));
-      return matchesQuery && (category === "Todos" || item.category === category) && (kind === "Todos" || item.kind === kind);
-    });
-  }, [query, category, kind]);
-
   function openAuth(mode: "login" | "register") {
     setAuthMode(mode); setAuthMessage(""); setAuthOpen(true);
   }
@@ -127,8 +103,8 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#"><BrandMark className="brand-mark" /><span>LABURO<span className="brand-dot">.</span></span></a>
-        <nav className="top-links"><a className="active" href="#feed">Explorar</a><a href="/express">LABURO EXPRESS</a><a href="#rubros">Rubros</a><a href="#feed">Oportunidades</a><a href="#conoce-laburo">Conocé LABURO</a></nav>
-        <div className="top-actions"><button className="publish-top" onClick={() => openAuth("register")}>＋ Publicar</button><button className="login-button" onClick={() => openAuth("login")}>{userEmail ? "Mi cuenta" : "Ingresar"}</button></div>
+        <nav className="top-links"><a className="active" href="/express">Explorar</a><a href="/express">LABURO EXPRESS</a><a href="#rubros">Rubros</a><a href="/express">Servicios</a><a href="#conoce-laburo">Conocé LABURO</a></nav>
+        <div className="top-actions"><a className="publish-top" href="/express">Buscar servicio</a><button className="login-button" onClick={() => openAuth("login")}>{userEmail ? "Mi cuenta" : "Ingresar"}</button></div>
       </header>
 
       <section className="market-hero">
@@ -136,7 +112,7 @@ export default function Home() {
           <span className="hero-label"><i /> EL TRABAJO SE MUEVE. VOS TAMBIÉN.</span>
           <h1>Hay oportunidades.<br /><em>Salí a encontrarlas.</em></h1>
           <p>Encontrá trabajo, conseguí clientes o conectá con personas para tu próximo proyecto.</p>
-          <div className="hero-actions"><a href="#feed" className="hero-cta">Explorar oportunidades <b>↗</b></a><button onClick={() => openAuth("register")}>Quiero publicar <b>＋</b></button></div>
+          <div className="hero-actions"><a href="/express" className="hero-cta">Encontrar un profesional <b>↗</b></a><button onClick={() => openAuth("register")}>Quiero publicar <b>＋</b></button></div>
           <div className="hero-proof"><span className="proof-avatars"><i>J</i><i>M</i><i>A</i></span><span>Un lugar para conectar talento y trabajo</span></div>
         </div>
         <div className="hero-visual" aria-hidden="true">
@@ -148,8 +124,8 @@ export default function Home() {
       </section>
 
       <section className="market-search">
-        <span className="search-symbol">⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscá un oficio, trabajo, servicio o localidad..." aria-label="Buscar oportunidades" />
-        <button onClick={() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" })}>Buscar <b>→</b></button>
+        <span className="search-symbol">⌕</span><span className="market-search-prompt">Buscá un oficio y encontrá profesionales disponibles en LABURO EXPRESS.</span>
+        <a href="/express" className="market-search-link">Buscar profesionales <b>→</b></a>
       </section>
 
       <section className="human-band" aria-label="Una comunidad de trabajo y oportunidades">
@@ -171,7 +147,7 @@ export default function Home() {
         </div>
         <div className="learn-guides">
           <article className="learn-guide"><span className="learn-guide-number">02</span><div className="learn-guide-icon">✦</div><div><h3>Para trabajadores y profesionales</h3><p>Cómo crear tu perfil, mostrar tu experiencia y encontrar oportunidades.</p><small>GUÍA EN VIDEO · PRÓXIMAMENTE</small></div></article>
-          <article className="learn-guide"><span className="learn-guide-number">03</span><div className="learn-guide-icon">▣</div><div><h3>Para empresas y contratistas</h3><p>Cómo publicar búsquedas y conectar con personas para tus proyectos.</p><small>GUÍA EN VIDEO · PRÓXIMAMENTE</small></div></article>
+          <article className="learn-guide"><span className="learn-guide-number">03</span><div className="learn-guide-icon">▣</div><div><h3>Para empresas y contratistas</h3><p>Cómo conectar con profesionales para tus proyectos.</p><small>GUÍA EN VIDEO · PRÓXIMAMENTE</small></div></article>
           <article className="learn-guide"><span className="learn-guide-number">04</span><div className="learn-guide-icon">▶</div><div><h3>Aprendé a usar LABURO</h3><p>Tutoriales simples para registrarte, publicar y aprovechar la plataforma.</p><small>TUTORIALES · PRÓXIMAMENTE</small></div></article>
         </div>
       </section>
@@ -179,34 +155,28 @@ export default function Home() {
       <div className="market-layout">
         <div className="main-column">
           <section className="rubros-section" id="rubros">
-            <div className="section-heading"><div><span className="section-kicker">EMPEZÁ POR TU RUBRO</span><h2>¿Qué estás buscando?</h2></div><span className="subtle-link">Explorá oportunidades por categoría ↗</span></div>
-            <div className="rubros-grid">{categories.map((cat) => <button key={cat.name} className="rubro-tile" onClick={() => { setCategory(cat.name); document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" }); }}><span className={`rubro-icon ${cat.color}`}>{cat.icon}</span><strong>{cat.name}</strong><span className="tile-arrow">↗</span></button>)}</div>
+            <div className="section-heading"><div><span className="section-kicker">EMPEZÁ POR TU RUBRO</span><h2>¿Qué estás buscando?</h2></div><a className="subtle-link" href="/express">Encontrá profesionales por rubro ↗</a></div>
+            <div className="rubros-grid">{categories.map((cat) => <button key={cat.name} className="rubro-tile" onClick={() => { window.location.href = `/express?category=${encodeURIComponent(cat.name)}`; }}><span className={`rubro-icon ${cat.color}`}>{cat.icon}</span><strong>{cat.name}</strong><span className="tile-arrow">↗</span></button>)}</div>
           </section>
 
           <section className="seo-copy" aria-labelledby="seo-heading">
             <span className="section-kicker">TRABAJO Y SERVICIOS EN UN MISMO LUGAR</span>
             <h2 id="seo-heading">Encontrá trabajo y profesionales de oficios en Argentina</h2>
             <p>LABURO es una plataforma para conectar a personas que buscan oportunidades laborales con trabajadores independientes, profesionales, empresas y contratistas. Explorá rubros como albañilería, electricidad, plomería, pintura, carpintería, herrería, mantenimiento y otros servicios.</p>
-            <p>Si ofrecés un oficio, podés crear tu perfil profesional y mostrar qué trabajos realizás. Si necesitás resolver una tarea, LABURO EXPRESS te permite buscar profesionales por especialidad y localidad. LABURO nace con alcance nacional: personas de cualquier provincia pueden registrarse, publicar oportunidades y buscar servicios. La disponibilidad concreta depende de los profesionales y avisos publicados en cada localidad.</p>
+            <p>Si ofrecés un oficio, podés crear tu perfil profesional y activar tu disponibilidad. Si necesitás resolver una tarea, LABURO EXPRESS te permite buscar profesionales por especialidad y localidad, y contactar a quienes estén disponibles.</p>
             <a href="/express">Conocé LABURO EXPRESS y buscá profesionales <b>↗</b></a>
           </section>
 
           <section className="feed-section" id="feed">
-            <div className="feed-heading"><div><span className="section-kicker">LO QUE ESTÁ PASANDO</span><h2>Oportunidades recientes</h2><p>Publicaciones para conectar con trabajo real.</p></div><button className="feed-publish" onClick={() => openAuth("register")}>＋ Crear publicación</button></div>
-            <div className="feed-toolbar"><div className="feed-tabs">{["Todos", "Empleo", "Servicio", "Contrato"].map((item) => <button key={item} className={kind === item ? "feed-tab active" : "feed-tab"} onClick={() => setKind(item)}>{item === "Todos" ? "Todo" : item + "s"}</button>)}</div><span>{visibleListings.length} avisos</span></div>
-            <div className="feed-list">{visibleListings.map((item) => <article className="feed-card" key={item.id}>
-              <div className="feed-card-head"><span className={`company-avatar ${item.color}`}>{item.initials}</span><div className="feed-author"><strong>{item.company}</strong><span>{item.location}, Buenos Aires · {item.time}</span></div><button className={saved.includes(item.id) ? "save-button saved" : "save-button"} onClick={() => setSaved((s) => s.includes(item.id) ? s.filter((x) => x !== item.id) : [...s, item.id])}>{saved.includes(item.id) ? "♥" : "♡"}</button></div>
-              <div className="feed-card-body"><span className={`kind-tag ${item.kind.toLowerCase()}`}>{item.kind}</span><h3>{item.title}</h3><p>{item.detail}</p><div className="feed-tags"><span>⌖ {item.location}</span><span>▦ {item.category}</span></div></div>
-              <div className="feed-card-foot"><span className="demo-note">Aviso de demostración</span><button onClick={() => alert("Esta publicación es un ejemplo. Estamos preparando los avisos reales y las postulaciones conectadas a tu cuenta.")}>Ver oportunidad <b>→</b></button></div>
-            </article>)}</div>
-            {visibleListings.length === 0 && <div className="empty-state"><h3>No encontramos resultados</h3><p>Probá con otra búsqueda o categoría.</p><button onClick={() => { setQuery(""); setCategory("Todos"); setKind("Todos"); }}>Limpiar filtros</button></div>}
+            <div className="feed-heading"><div><span className="section-kicker">SERVICIOS EN TIEMPO REAL</span><h2>Encontrá a quien necesitás</h2><p>Elegí un oficio y consultá profesionales disponibles en tu zona.</p></div></div>
+            <div className="empty-state"><h3>Sin avisos ficticios ni publicaciones vencidas.</h3><p>LABURO EXPRESS es el espacio para buscar profesionales y solicitar un servicio.</p><a href="/express" className="feed-publish">Ir a LABURO EXPRESS <b>→</b></a></div>
           </section>
         </div>
 
         <aside className="side-column">
           <section className="side-card side-join"><span className="side-spark">✦</span><span className="section-kicker">TU PRÓXIMA OPORTUNIDAD</span><h3>Tu talento merece ser visto.</h3><p>Creá tu perfil y empezá a conectar con personas y proyectos.</p><button onClick={() => openAuth("register")}>Crear mi cuenta ↗</button><small>Para trabajadores, profesionales y empresas.</small></section>
           <section className="side-card side-zone"><span className="section-kicker">CERCA TUYO</span><h3>En toda Argentina</h3><p>Una red nacional que crece con cada trabajador, empresa y cliente que se suma.</p><div className="zone-list"><span>Buenos Aires</span><span>Córdoba</span><span>Santa Fe</span><span>Mendoza</span><span>Entre Ríos</span><span>Y todas las provincias</span></div></section>
-          <section className="side-card side-how"><span className="section-kicker">ASÍ DE SIMPLE</span><div><b>01</b><span><strong>Encontrá</strong><small>Explorá trabajos y servicios.</small></span></div><div><b>02</b><span><strong>Conectá</strong><small>Contactá con quien necesitás.</small></span></div><div><b>03</b><span><strong>Avanzá</strong><small>Hacé crecer tu próximo proyecto.</small></span></div></section>
+          <section className="side-card side-how"><span className="section-kicker">ASÍ DE SIMPLE</span><div><b>01</b><span><strong>Encontrá</strong><small>Buscá un profesional disponible.</small></span></div><div><b>02</b><span><strong>Conectá</strong><small>Solicitá el servicio que necesitás.</small></span></div><div><b>03</b><span><strong>Avanzá</strong><small>Hacé crecer tu próximo proyecto.</small></span></div></section>
         </aside>
       </div>
 
@@ -222,7 +192,7 @@ export default function Home() {
         </>}{!supabase && <p className="auth-message">La conexión con Supabase aún no está configurada.</p>}</section></div>}
 
       <footer className="footer"><a className="brand" href="#"><span className="brand-mark">L</span><span>LABURO<span className="brand-dot">.</span></span></a><span>Donde el trabajo encuentra oportunidades.</span><span>© 2026 LABURO · Proyecto en desarrollo</span><span className="footer-credit">Desarrollada por <a href="https://brightforge-digital-agency.vercel.app/" target="_blank" rel="noopener noreferrer">BrightForge</a></span></footer>
-      <div className="prototype-banner">VERSIÓN DE DESARROLLO · Las publicaciones visibles son ejemplos y todavía no son oportunidades reales.</div>
+      
     </main>
   );
 }
