@@ -329,3 +329,17 @@ textarea:focus-visible, [role="button"]:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* LABURO · limpieza de portada y galería de oficios */
+.market-search-prompt{flex:1;min-width:0;color:#c7ced0;font-size:14px;line-height:1.5}
+.market-search-link{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:12px 18px;border-radius:10px;background:linear-gradient(110deg,#b7ff00,#8fdb00);color:#10150a!important;font-size:13px;font-weight:800;white-space:nowrap}
+.market-search-link b{font-size:17px}
+.human-photo-grid{height:310px}
+.human-photo{background-position:center;filter:saturate(.92)}
+.human-photo-one{background-position:center 48%}
+.human-band-cta{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:12px 17px;min-height:48px;border:1px solid #b7ff00;border-radius:10px;background:#b7ff00;color:#10150a!important;font-size:13px;font-weight:800}
+.human-band-cta b{font-size:17px}
+.market-layout{padding-top:36px}
+.rubros-section{margin-bottom:28px}
+@media(max-width:760px){.market-search{align-items:stretch;flex-wrap:wrap;padding:13px 14px}.market-search-prompt{flex-basis:calc(100% - 45px);font-size:14px}.market-search-link{width:100%}.human-photo-grid{height:245px}.human-band-cta{width:100%;justify-content:center}.market-layout{padding-top:26px}}
