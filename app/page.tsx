@@ -129,27 +129,8 @@ export default function Home() {
       </section>
 
       <section className="human-band" aria-label="Una comunidad de trabajo y oportunidades">
-        <div className="human-band-copy"><span className="section-kicker">PERSONAS QUE HACEN QUE TODO PASE</span><h2>Detrás de cada trabajo,<br/><em>hay una historia que merece avanzar.</em></h2><p>Un oficio, una idea, una oportunidad. LABURO acerca a quienes necesitan una mano con quienes saben cómo darla.</p><div className="human-band-points"><span>✦ Talento que se encuentra</span><span>♥ Confianza para crecer</span><span>↗ Oportunidades reales</span></div></div>
-        <div className="human-photo-grid" aria-hidden="true"><div className="human-photo human-photo-one"><span>Construimos juntos</span></div><div className="human-photo human-photo-two"><span>El valor de tu trabajo</span></div><div className="human-photo human-photo-three"><span>Personas que conectan</span></div><div className="human-photo-sticker">¡Vamos por más! <b>✦</b></div></div>
-      </section>
-
-      <section className="learn-section" id="conoce-laburo">
-        <div className="learn-heading">
-          <div><span className="section-kicker">UNA NUEVA FORMA DE CONECTAR</span><h2>Conocé LABURO</h2><p>Descubrí cómo funciona y cómo puede acercarte a nuevas oportunidades.</p></div>
-          <span className="learn-heading-note">MIRÁ · CONOCÉ · CONECTÁ</span>
-        </div>
-        <div className="learn-feature">
-          <div className="learn-player">
-            <div className="learn-player-art"><span className="learn-play">▶</span><span className="learn-art-label">LABURO · PRESENTACIÓN</span><strong>Donde el trabajo<br /><em>encuentra oportunidades.</em></strong><small>VIDEO DE PRESENTACIÓN</small></div>
-            <div className="learn-player-caption"><span><b>01</b> · Conocé el proyecto</span><span className="learn-coming">Video próximamente</span></div>
-          </div>
-          <div className="learn-feature-copy"><span className="learn-pill">EMPEZÁ POR ACÁ</span><h3>El trabajo conecta personas. LABURO conecta oportunidades.</h3><p>Un espacio para que trabajadores, profesionales, empresas y contratistas puedan mostrar lo que hacen, encontrar proyectos y generar nuevos contactos.</p><a href="#rubros">Explorar la plataforma <b>↗</b></a></div>
-        </div>
-        <div className="learn-guides">
-          <article className="learn-guide"><span className="learn-guide-number">02</span><div className="learn-guide-icon">✦</div><div><h3>Para trabajadores y profesionales</h3><p>Cómo crear tu perfil, mostrar tu experiencia y encontrar oportunidades.</p><small>GUÍA EN VIDEO · PRÓXIMAMENTE</small></div></article>
-          <article className="learn-guide"><span className="learn-guide-number">03</span><div className="learn-guide-icon">▣</div><div><h3>Para empresas y contratistas</h3><p>Cómo conectar con profesionales para tus proyectos.</p><small>GUÍA EN VIDEO · PRÓXIMAMENTE</small></div></article>
-          <article className="learn-guide"><span className="learn-guide-number">04</span><div className="learn-guide-icon">▶</div><div><h3>Aprendé a usar LABURO</h3><p>Tutoriales simples para registrarte, publicar y aprovechar la plataforma.</p><small>TUTORIALES · PRÓXIMAMENTE</small></div></article>
-        </div>
+        <div className="human-band-copy"><span className="section-kicker">PERSONAS QUE HACEN QUE TODO PASE</span><h2>Detrás de cada trabajo,<br/><em>hay una historia que merece avanzar.</em></h2><p>Un oficio, una idea, una oportunidad. LABURO acerca a quienes necesitan una mano con quienes saben cómo darla.</p><div className="human-band-points"><span>✦ Talento que se encuentra</span><span>♥ Confianza para crecer</span><span>↗ Oportunidades reales</span></div><a className="human-band-cta" href="/express">Encontrar un profesional <b>↗</b></a></div>
+        <div className="human-photo-grid" aria-hidden="true"><div className="human-photo human-photo-one"><span>Construimos juntos</span></div><div className="human-photo human-photo-two"><span>El valor de tu trabajo</span></div><div className="human-photo human-photo-three"><span>Profesionales en acción</span></div><div className="human-photo-sticker">¡Vamos por más! <b>✦</b></div></div>
       </section>
 
       <div className="market-layout">
@@ -167,10 +148,7 @@ export default function Home() {
             <a href="/express">Conocé LABURO EXPRESS y buscá profesionales <b>↗</b></a>
           </section>
 
-          <section className="feed-section" id="feed">
-            <div className="feed-heading"><div><span className="section-kicker">SERVICIOS EN TIEMPO REAL</span><h2>Encontrá a quien necesitás</h2><p>Elegí un oficio y consultá profesionales disponibles en tu zona.</p></div></div>
-            <div className="empty-state"><h3>Sin avisos ficticios ni publicaciones vencidas.</h3><p>LABURO EXPRESS es el espacio para buscar profesionales y solicitar un servicio.</p><a href="/express" className="feed-publish">Ir a LABURO EXPRESS <b>→</b></a></div>
-          </section>
+
         </div>
 
         <aside className="side-column">
