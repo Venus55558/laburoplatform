@@ -311,3 +311,15 @@
 .express-hero-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 45%,#080c0a99);border-radius:inherit}
 .express-content{padding-top:42px;padding-bottom:48px}
 @media(max-width:760px){.express-hero{gap:20px}.express-hero-art{width:100%;max-width:440px;height:210px;margin:0 auto 4px}.express-content{padding-top:34px;padding-bottom:40px}}
+
+
+/* LABURO · alerta prioritaria de nuevos pedidos, respetando la identidad existente */
+.express-sound-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:10px 13px;border:1px solid #b7ff0055;border-radius:12px;background:#111715;color:#edf4ee;font-size:12px}
+.express-sound-control button{min-height:42px;padding:9px 14px;border:1px solid #b7ff00;border-radius:9px;background:#b7ff00;color:#10150a;font-weight:900;cursor:pointer}
+.express-new-request-alert{position:relative;display:flex;align-items:center;gap:14px;margin:14px 0;padding:18px 48px 18px 18px;border:2px solid #b7ff00;border-radius:16px;background:linear-gradient(110deg,#111715,#26351d);color:#f4f7f5;box-shadow:0 12px 32px #0b120d35;animation:express-alert-pulse 1.8s ease-in-out infinite}
+.express-alert-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:#b7ff00;color:#10150a;font-size:25px;font-weight:1000}
+.express-alert-copy{display:grid;gap:4px;flex:1;min-width:0}.express-alert-copy strong{color:#b7ff00;font-size:15px;letter-spacing:.2px}.express-alert-copy span{font-size:13px;line-height:1.5;overflow-wrap:anywhere}.express-alert-copy small{color:#c7ced0;font-size:11px}
+.express-new-request-alert>button:not(.express-alert-dismiss){min-height:46px;padding:10px 16px;border:0;border-radius:10px;background:#b7ff00;color:#10150a;font-weight:900;cursor:pointer}.express-new-request-alert .express-alert-dismiss{position:absolute;top:6px;right:8px;width:36px;height:36px;min-height:36px;border:0;background:transparent;color:#f4f7f5;font-size:25px;cursor:pointer}
+@keyframes express-alert-pulse{0%,100%{box-shadow:0 12px 32px #0b120d35}50%{box-shadow:0 12px 32px #b7ff0030}}
+@media(max-width:650px){.express-sound-control{align-items:stretch;flex-direction:column}.express-new-request-alert{align-items:flex-start;flex-wrap:wrap;padding:15px 42px 15px 14px}.express-alert-copy{flex-basis:calc(100% - 58px)}.express-new-request-alert>button:not(.express-alert-dismiss){width:100%}}
+@media(prefers-reduced-motion:reduce){.express-new-request-alert{animation:none}}
