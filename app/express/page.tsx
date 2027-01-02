@@ -54,9 +54,10 @@ export default function LaburoExpress() {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [alertRequest, setAlertRequest] = useState<ServiceRequest | null>(null);
   const seenIncomingIds = useRef<Set<string> | null>(null);
+  const soundEnabledRef = useRef(false);
 
   function playNewRequestSound() {
-    if (!soundEnabled || typeof window === "undefined") return;
+    if (!soundEnabledRef.current || typeof window === "undefined") return;
     try {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioContextClass) return;
@@ -77,6 +78,7 @@ export default function LaburoExpress() {
   }
 
   function enableRequestSound() {
+    soundEnabledRef.current = true;
     setSoundEnabled(true);
     try {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
