@@ -303,3 +303,11 @@
   .express-modal { padding: 28px 22px; }
   .express-plan-card { padding: 24px 20px; }
 }
+
+
+/* LABURO EXPRESS · fotografía real de un profesional en actividad */
+.express-hero-art{width:min(340px,34vw);height:260px;margin-right:2%;border:1px solid #b7ff0080;border-radius:24px;overflow:hidden;box-shadow:0 22px 55px #0008;isolation:isolate}
+.express-hero-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:saturate(.82) contrast(1.06)}
+.express-hero-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 45%,#080c0a99);border-radius:inherit}
+.express-content{padding-top:42px;padding-bottom:48px}
+@media(max-width:760px){.express-hero{gap:20px}.express-hero-art{width:100%;max-width:440px;height:210px;margin:0 auto 4px}.express-content{padding-top:34px;padding-bottom:40px}}
