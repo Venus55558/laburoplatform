@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import "./express.css";
@@ -51,6 +51,38 @@ export default function LaburoExpress() {
   const [complaintContact, setComplaintContact] = useState("");
   const [complaintBusy, setComplaintBusy] = useState(false);
   const [complaintFeedback, setComplaintFeedback] = useState("");
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [alertRequest, setAlertRequest] = useState<ServiceRequest | null>(null);
+  const seenIncomingIds = useRef<Set<string> | null>(null);
+
+  function playNewRequestSound() {
+    if (!soundEnabled || typeof window === "undefined") return;
+    try {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContextClass) return;
+      const audio = new AudioContextClass();
+      [0, 0.22, 0.44].forEach((delay, index) => {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = index === 1 ? 1046 : 880;
+        gain.gain.setValueAtTime(0.0001, audio.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.22, audio.currentTime + delay + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + delay + 0.18);
+        oscillator.connect(gain); gain.connect(audio.destination);
+        oscillator.start(audio.currentTime + delay); oscillator.stop(audio.currentTime + delay + 0.2);
+      });
+      window.setTimeout(() => { void audio.close(); }, 1200);
+    } catch { /* El navegador puede bloquear audio hasta una interacción del usuario. */ }
+  }
+
+  function enableRequestSound() {
+    setSoundEnabled(true);
+    try {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      if (AudioContextClass) { const audio = new AudioContextClass(); const oscillator = audio.createOscillator(); const gain = audio.createGain(); gain.gain.value = 0.08; oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + 0.12); window.setTimeout(() => { void audio.close(); }, 250); }
+    } catch { /* La alerta visual sigue disponible aunque el audio esté bloqueado. */ }
+  }
 
   function locateCustomer() {
     if (!navigator.geolocation) { setMessage("Tu dispositivo no permite obtener la ubicación."); return; }
@@ -115,10 +147,18 @@ export default function LaburoExpress() {
         : Promise.resolve({ data: [] as any[] }),
       supabase.from("service_requests").select("*").eq("customer_id", uid).order("created_at", { ascending: false })
     ]);
-    const all: ServiceRequest[] = [
-      ...((incoming.data || []) as any[]).map(r => ({ ...r, direction: "incoming" as const, otherParty: "Cliente LABURO" })),
-      ...((outgoing.data || []) as any[]).map(r => ({ ...r, direction: "outgoing" as const, otherParty: "Profesional LABURO" }))
-    ];
+    const incomingRows = ((incoming.data || []) as any[]).map(r => ({ ...r, direction: "incoming" as const, otherParty: "Cliente LABURO" }));
+    const outgoingRows = ((outgoing.data || []) as any[]).map(r => ({ ...r, direction: "outgoing" as const, otherParty: "Profesional LABURO" }));
+    const all: ServiceRequest[] = [...incomingRows, ...outgoingRows];
+    const newestPending = incomingRows.find(r => r.status === "pending");
+    if (seenIncomingIds.current === null) {
+      seenIncomingIds.current = new Set(incomingRows.map(r => r.id));
+      if (newestPending) setAlertRequest(newestPending);
+    } else {
+      const fresh = incomingRows.find(r => r.status === "pending" && !seenIncomingIds.current?.has(r.id));
+      incomingRows.forEach(r => seenIncomingIds.current?.add(r.id));
+      if (fresh) { setAlertRequest(fresh); playNewRequestSound(); }
+    }
     setRequests(all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
     const { count } = await supabase.from("user_notifications").select("id", { count: "exact", head: true }).is("read_at", null);
     setUnreadCount(count || 0);
@@ -135,7 +175,6 @@ export default function LaburoExpress() {
         const { data } = await client.auth.getUser();
         const uid = data.user?.id;
         if (!uid) return;
-        if (payload.eventType === "INSERT" && (payload.new as any).customer_id !== uid) setNotice("¡Tenés una nueva solicitud de trabajo!");
         if (payload.eventType === "UPDATE") setNotice("Una solicitud de LABURO fue actualizada.");
         await loadRequests(uid);
       })
@@ -148,6 +187,13 @@ export default function LaburoExpress() {
       .subscribe();
     return () => { listener.subscription.unsubscribe(); client.removeChannel(channel); client.removeChannel(providerChannel); };
   }, []);
+
+  useEffect(() => {
+    if (!userId) { seenIncomingIds.current = null; setAlertRequest(null); return; }
+    const poll = () => { void loadRequests(userId); };
+    const interval = window.setInterval(poll, 10000);
+    return () => window.clearInterval(interval);
+  }, [userId]);
 
   const ownAvailable = providers.some(p => p.user_id === userId && p.available_now);
 
@@ -321,7 +367,7 @@ export default function LaburoExpress() {
     <header className="express-nav"><Link href="/" className="express-brand"><BrandMark className="express-brand-mark" /> LABURO<span className="brand-point">.</span></Link><div className="express-nav-links"><Link href="/">Inicio LABURO</Link><a href="#profesionales">Profesionales</a><a href="#publicar">Sumarme</a></div><button className="express-outline" onClick={() => userId ? setShowPublish(true) : (window.location.href = "/")}>{userId ? "Mi perfil profesional" : "Ingresar / Registrarme"}</button></header>
     <section className="express-hero"><div className="express-hero-copy"><span className="express-eyebrow"><i/> SERVICIOS EN TODA ARGENTINA</span><h1>¿Qué necesitás<br/><em>resolver hoy?</em></h1><p>Encontrá profesionales en cualquier provincia, filtrá por localidad y consultá quién está disponible. Buscar y solicitar servicios es gratis.</p><div className="express-hero-pills"><span>✓ Búsqueda gratuita</span><span>✓ Contacto directo</span><span>✓ Toda Argentina</span></div></div><div className="express-hero-art"><img className="express-hero-photo" src="https://images.unsplash.com/photo-1790690334687-d0a1b73acee0?auto=format&fit=crop&fm=jpg&q=78&w=900" alt="Trabajador con chaleco de seguridad revisando un tablero eléctrico" loading="lazy"/></div></section>
     <section className="express-search"><label><span>⌕</span><input value={locality} onChange={e=>setLocality(e.target.value)} placeholder="Buscá por localidad o provincia: Córdoba, Mendoza, Morón..." /></label><button onClick={()=>document.getElementById("profesionales")?.scrollIntoView({behavior:"smooth"})}>Buscar profesionales →</button></section>
-    <section className="express-dashboard"><div className="express-dashboard-head"><div><span className="express-kicker">TU ACTIVIDAD</span><h2>Solicitudes y trabajos</h2><p>Administrá los pedidos que recibís y los servicios que solicitaste.</p></div><button className="express-outline" onClick={toggleAvailability}>Cambiar disponibilidad</button></div><div className="express-notification-count">Notificaciones sin leer: <b>{unreadCount}</b></div><div className="express-dashboard-tabs"><button className={dashboardTab==="incoming"?"active":""} onClick={()=>setDashboardTab("incoming")}>Solicitudes recibidas ({requests.filter(r=>r.direction==="incoming").length})</button><button className={dashboardTab==="outgoing"?"active":""} onClick={()=>setDashboardTab("outgoing")}>Mis pedidos ({requests.filter(r=>r.direction==="outgoing").length})</button></div>{notice&&<div className="express-message">{notice}<button onClick={()=>setNotice("")}>Cerrar</button></div>}{reviewMessage&&<div className="express-message" role="status">{reviewMessage}<button onClick={()=>setReviewMessage("")}>Cerrar</button></div>}{!userId?<p className="express-dashboard-empty">Ingresá a tu cuenta para ver y administrar tus solicitudes.</p>:requests.filter(r=>r.direction===dashboardTab).length===0?<p className="express-dashboard-empty">Todavía no tenés solicitudes en esta sección.</p>:<div className="express-request-list">{requests.filter(r=>r.direction===dashboardTab).map(r=><article className="express-request-card" key={r.id}><div><strong>{r.direction==="incoming"?"Pedido de un cliente":"Solicitud enviada"}</strong><span>{r.locality} · {new Date(r.created_at).toLocaleString("es-AR")}</span>{r.service_address&&<p className="request-address">⌖ Domicilio: {r.service_address}</p>}<p>{r.description}</p><small>Estado: <b className={"status-"+r.status}>{r.status==="pending"?"Pendiente":r.status==="accepted"?"Aceptada":r.status==="in_progress"?"En actividad":r.status==="declined"?"Rechazada":r.status==="completed"?"Cierre reportado":"Cancelada"}</b></small>{r.started_at&&<small className="request-timestamp">Inicio: {new Date(r.started_at).toLocaleString("es-AR")}{typeof r.started_latitude==="number"&&typeof r.started_longitude==="number"?" · GPS registrado":""}</small>}{r.completed_at&&<small className="request-timestamp">Cierre: {new Date(r.completed_at).toLocaleString("es-AR")}{typeof r.completed_latitude==="number"&&typeof r.completed_longitude==="number"?" · GPS registrado":""}</small>}{r.completion_report&&<p className="request-completion-report"><b>Reporte del profesional:</b> {r.completion_report}</p>}{r.direction==="outgoing"&&r.status==="completed"&&<small className="request-confirm-state">{r.customer_confirmed_at?"✓ Confirmaste la finalización":"El profesional informó que terminó. Revisá el reporte y confirmá el servicio."}</small>}</div>{r.direction==="outgoing"&&r.status==="completed"&&!r.customer_confirmed_at&&<button className="express-review-button" disabled={requestBusy===r.id} onClick={()=>confirmService(r)}>{requestBusy===r.id?"Guardando...":"Confirmar servicio"}</button>}{r.direction==="outgoing"&&r.status==="completed"&&r.customer_confirmed_at&&<button className="express-review-button" disabled={reviewBusy===r.id} onClick={()=>submitReview(r)}>{reviewBusy===r.id?"Enviando...":"★ Calificar profesional"}</button>}{r.direction==="incoming"&&r.status==="pending"&&<div className="express-request-actions"><button disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"accepted")}>Aceptar</button><button disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"declined")}>Rechazar</button></div>}{r.direction==="incoming"&&r.status==="accepted"&&<button className="express-outline" disabled={requestBusy===r.id} onClick={()=>startService(r)}>📍 Registrar llegada e iniciar</button>}{r.direction==="incoming"&&r.status==="in_progress"&&<button className="express-outline request-close-button" disabled={requestBusy===r.id} onClick={()=>closeService(r)}>{requestBusy===r.id?"Registrando...":"✓ Reportar y cerrar servicio"}</button>}{userId&&["accepted","in_progress","completed"].includes(r.status)&&<ChatPanel requestId={r.id} userId={userId}/>}</article>)}</div>}</section>
+    <section className="express-dashboard" id="laburo-request-dashboard"><div className="express-dashboard-head"><div><span className="express-kicker">TU ACTIVIDAD</span><h2>Solicitudes y trabajos</h2><p>Administrá los pedidos que recibís y los servicios que solicitaste.</p></div><button className="express-outline" onClick={toggleAvailability}>Cambiar disponibilidad</button></div><div className="express-notification-count">Notificaciones sin leer: <b>{unreadCount}</b></div>{userId&&<div className="express-sound-control"><span>{soundEnabled?"🔔 Sonido de pedidos activado":"🔕 Activá el sonido para escuchar nuevos pedidos"}</span><button type="button" onClick={enableRequestSound}>{soundEnabled?"Probar sonido":"Activar sonido"}</button></div>}{alertRequest&&<div className="express-new-request-alert" role="alert" aria-live="assertive"><div className="express-alert-icon">!</div><div className="express-alert-copy"><strong>¡TENÉS UN NUEVO PEDIDO DE TRABAJO!</strong><span>{alertRequest.locality} · {alertRequest.description}</span><small>El pedido está esperando tu respuesta.</small></div><button type="button" onClick={()=>{setDashboardTab("incoming");document.getElementById("laburo-request-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"});}}>Ver y responder</button><button type="button" className="express-alert-dismiss" aria-label="Cerrar aviso" onClick={()=>setAlertRequest(null)}>×</button></div>}<div className="express-dashboard-tabs"><button className={dashboardTab==="incoming"?"active":""} onClick={()=>setDashboardTab("incoming")}>Solicitudes recibidas ({requests.filter(r=>r.direction==="incoming").length})</button><button className={dashboardTab==="outgoing"?"active":""} onClick={()=>setDashboardTab("outgoing")}>Mis pedidos ({requests.filter(r=>r.direction==="outgoing").length})</button></div>{notice&&<div className="express-message">{notice}<button onClick={()=>setNotice("")}>Cerrar</button></div>}{reviewMessage&&<div className="express-message" role="status">{reviewMessage}<button onClick={()=>setReviewMessage("")}>Cerrar</button></div>}{!userId?<p className="express-dashboard-empty">Ingresá a tu cuenta para ver y administrar tus solicitudes.</p>:requests.filter(r=>r.direction===dashboardTab).length===0?<p className="express-dashboard-empty">Todavía no tenés solicitudes en esta sección.</p>:<div className="express-request-list">{requests.filter(r=>r.direction===dashboardTab).map(r=><article className="express-request-card" key={r.id}><div><strong>{r.direction==="incoming"?"Pedido de un cliente":"Solicitud enviada"}</strong><span>{r.locality} · {new Date(r.created_at).toLocaleString("es-AR")}</span>{r.service_address&&<p className="request-address">⌖ Domicilio: {r.service_address}</p>}<p>{r.description}</p><small>Estado: <b className={"status-"+r.status}>{r.status==="pending"?"Pendiente":r.status==="accepted"?"Aceptada":r.status==="in_progress"?"En actividad":r.status==="declined"?"Rechazada":r.status==="completed"?"Cierre reportado":"Cancelada"}</b></small>{r.started_at&&<small className="request-timestamp">Inicio: {new Date(r.started_at).toLocaleString("es-AR")}{typeof r.started_latitude==="number"&&typeof r.started_longitude==="number"?" · GPS registrado":""}</small>}{r.completed_at&&<small className="request-timestamp">Cierre: {new Date(r.completed_at).toLocaleString("es-AR")}{typeof r.completed_latitude==="number"&&typeof r.completed_longitude==="number"?" · GPS registrado":""}</small>}{r.completion_report&&<p className="request-completion-report"><b>Reporte del profesional:</b> {r.completion_report}</p>}{r.direction==="outgoing"&&r.status==="completed"&&<small className="request-confirm-state">{r.customer_confirmed_at?"✓ Confirmaste la finalización":"El profesional informó que terminó. Revisá el reporte y confirmá el servicio."}</small>}</div>{r.direction==="outgoing"&&r.status==="completed"&&!r.customer_confirmed_at&&<button className="express-review-button" disabled={requestBusy===r.id} onClick={()=>confirmService(r)}>{requestBusy===r.id?"Guardando...":"Confirmar servicio"}</button>}{r.direction==="outgoing"&&r.status==="completed"&&r.customer_confirmed_at&&<button className="express-review-button" disabled={reviewBusy===r.id} onClick={()=>submitReview(r)}>{reviewBusy===r.id?"Enviando...":"★ Calificar profesional"}</button>}{r.direction==="incoming"&&r.status==="pending"&&<div className="express-request-actions"><button disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"accepted")}>Aceptar</button><button disabled={requestBusy===r.id} onClick={()=>updateRequestStatus(r.id,"declined")}>Rechazar</button></div>}{r.direction==="incoming"&&r.status==="accepted"&&<button className="express-outline" disabled={requestBusy===r.id} onClick={()=>startService(r)}>📍 Registrar llegada e iniciar</button>}{r.direction==="incoming"&&r.status==="in_progress"&&<button className="express-outline request-close-button" disabled={requestBusy===r.id} onClick={()=>closeService(r)}>{requestBusy===r.id?"Registrando...":"✓ Reportar y cerrar servicio"}</button>}{userId&&["accepted","in_progress","completed"].includes(r.status)&&<ChatPanel requestId={r.id} userId={userId}/>}</article>)}</div>}</section>
     <LiveMap providers={filtered} customerLocation={customerLocation} onLocate={locateCustomer} locating={locating} />
     <section className="express-content" id="profesionales"><div className="express-section-heading"><div><span className="express-kicker">CONECTÁ CON QUIEN SABE</span><h2>Profesionales disponibles</h2><p>Elegí un rubro y encontrá a la persona indicada.</p></div><button className="express-publish" id="publicar" onClick={()=>userId ? setShowPublish(true) : (window.location.href="/")}>＋ Ofrecer mis servicios</button></div>
       <div className="express-categories">{categories.map(c=><button key={c} className={category===c?"selected":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>
