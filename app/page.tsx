@@ -102,7 +102,7 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#"><BrandMark className="brand-mark" /><span>LABURO<span className="brand-dot">.</span></span></a>
+        <a className="brand" href="/"><BrandMark className="brand-mark" /><span>LABURO<span className="brand-dot">.</span></span></a>
         <nav className="top-links"><a className="active" href="/">Inicio</a><a href="/express">LABURO EXPRESS</a><a href="#rubros">Rubros</a></nav>
         <div className="top-actions"><a className="publish-top" href="/express">Buscar servicio</a><button className="login-button" onClick={() => openAuth("login")}>{userEmail ? "Mi cuenta" : "Ingresar"}</button></div>
       </header>
@@ -110,16 +110,16 @@ export default function Home() {
       <section className="market-hero">
         <div className="market-hero-copy">
           <span className="hero-label"><i /> EL TRABAJO SE MUEVE. VOS TAMBIÉN.</span>
-          <h1>Hay oportunidades.<br /><em>Salí a encontrarlas.</em></h1>
-          <p>Encontrá trabajo, conseguí clientes o conectá con personas para tu próximo proyecto.</p>
-          <div className="hero-actions"><a href="/express" className="hero-cta">Encontrar un profesional <b>↗</b></a><button onClick={() => openAuth("register")}>Quiero publicar <b>＋</b></button></div>
-          <div className="hero-proof"><span className="proof-avatars"><i>J</i><i>M</i><i>A</i></span><span>Un lugar para conectar talento y trabajo</span></div>
+          <h1>Encontrá al profesional.<br /><em>Que necesitás hoy.</em></h1>
+          <p>Buscá profesionales de oficios en tu zona o sumate para ofrecer tus servicios.</p>
+          <div className="hero-actions"><a href="/express" className="hero-cta">Encontrar un profesional <b>↗</b></a><button onClick={() => openAuth("register")}>Quiero ofrecer mis servicios <b>＋</b></button></div>
+          <div className="hero-proof"><span className="proof-avatars"><i>J</i><i>M</i><i>A</i></span><span>Personas y profesionales conectados</span></div>
         </div>
         <div className="hero-visual" aria-hidden="true">
           <div className="visual-glow" />
-          <div className="floating-note note-one"><b>✦</b><span><strong>Nuevas oportunidades</strong><small>Tu próximo paso empieza acá</small></span></div>
+          <div className="floating-note note-one"><b>✦</b><span><strong>Profesionales en acción</strong><small>Oficios y servicios cerca tuyo</small></span></div>
           <div className="visual-orbit"><div className="visual-core"><BrandMark className="hero-brand-mark" /><small>LABURO</small></div><i className="orbit-dot dot-a">ϟ</i><i className="orbit-dot dot-b">＋</i><i className="orbit-dot dot-c">↗</i></div>
-          <div className="floating-note note-two"><b>✓</b><span><strong>Conectá y avanzá</strong><small>Trabajo · Servicios · Proyectos</small></span></div>
+          <div className="floating-note note-two"><b>✓</b><span><strong>Conectá con confianza</strong><small>Personas · Oficios · Servicios</small></span></div>
         </div>
       </section>
 
