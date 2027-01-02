@@ -262,3 +262,56 @@ begin
     alter publication supabase_realtime add table public.professional_services;
   end if;
 end $$;
+
+
+-- Configuración del lanzamiento gratuito de LABURO (90 días).
+-- Mantiene sincronizado este esquema con la migración aplicada en producción.
+create table if not exists public.platform_settings (
+  id boolean primary key default true check (id = true),
+  free_professional_launch boolean not null default false,
+  free_launch_started_at timestamptz,
+  free_launch_ends_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table public.platform_settings enable row level security;
+revoke all on public.platform_settings from anon, authenticated;
+
+insert into public.platform_settings (
+  id, free_professional_launch, free_launch_started_at, free_launch_ends_at
+) values (
+  true, true, now(), now() + interval '90 days'
+)
+on conflict (id) do nothing;
+
+create or replace function public.laburo_require_active_membership()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  free_launch boolean := false;
+begin
+  select (s.free_professional_launch and now() < s.free_launch_ends_at)
+    into free_launch
+  from public.platform_settings s
+  where s.id = true;
+
+  if new.active = true and not coalesce(free_launch, false) and not exists (
+    select 1 from public.professional_memberships m
+    where m.user_id = new.user_id and m.status = 'authorized'
+  ) then
+    raise exception 'Necesitás una membresía LABURO activa para publicar tu perfil.';
+  end if;
+
+  if exists (
+    select 1 from public.professional_memberships m
+    where m.user_id = new.user_id and m.status = 'authorized'
+  ) then
+    select m.plan into new.plan from public.professional_memberships m where m.user_id = new.user_id;
+  else
+    new.plan := 'basic';
+  end if;
+  return new;
+end;
+$$;
